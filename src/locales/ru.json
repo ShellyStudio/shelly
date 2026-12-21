@@ -1138,6 +1138,7 @@
 				"page": "страница",
 				"widget": "Виджет",
 				"site": "Публичный сайт",
+				"edge": "Cloudflare edge",
 				"endpoint": "путь API",
 				"job": "задача",
 				"table": "таблица",
@@ -1153,6 +1154,14 @@
 				"project": "другой проект",
 				"torrent": "Торренты"
 			},
+			"edge-detail_one": "{{count}} файл · {{version}}",
+			"edge-detail_few": "{{count}} файла · {{version}}",
+			"edge-detail_many": "{{count}} файлов · {{version}}",
+			"edge-detail_other": "{{count}} файла · {{version}}",
+			"edge-files_one": "{{count}} файл",
+			"edge-files_few": "{{count}} файла",
+			"edge-files_many": "{{count}} файлов",
+			"edge-files_other": "{{count}} файла",
 			"edges": {
 				"calls": "вызывает",
 				"reads": "читает",

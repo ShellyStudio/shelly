@@ -41,6 +41,7 @@ const ICONS: Record<MapNodeKind, IconComponent> = {
 	page: PaperIcon,
 	widget: CategoryIcon,
 	site: GlobeIcon,
+	edge: CloudIcon,
 	endpoint: SwapIcon,
 	job: TimeCircleIcon,
 	trigger: ShowIcon,
@@ -107,9 +108,14 @@ const formatDuration = (milliseconds: number, language: string): string => (
 		: new Intl.NumberFormat(language, { style: "unit", unit: "second", unitDisplay: "short", maximumFractionDigits: 1 }).format(milliseconds / 1000)
 );
 
-const detailOf = (node: MapNode, t: (key: string) => string): string | null => (
-	node.kind === "computer" && node.detail ? node.detail.split(", ").map(part => t(`projects.permissions.computer.${part}`)).join(", ") : node.detail
-);
+const EDGE_DETAIL = /^(\d+) files(?: · (\w+))?$/;
+
+const detailOf = (node: MapNode, t: (key: string, options?: Record<string, unknown>) => string): string | null => {
+	if (node.kind === "computer" && node.detail) return node.detail.split(", ").map(part => t(`projects.permissions.computer.${part}`)).join(", ");
+	const edge = node.kind === "edge" && node.detail ? EDGE_DETAIL.exec(node.detail) : null;
+	if (edge) return t(edge[2] ? "projects.map.edge-detail" : "projects.map.edge-files", { count: Number(edge[1]), version: edge[2] });
+	return node.detail;
+}
 
 const CODE_KINDS = new Set<MapNodeKind>(["endpoint", "table", "store", "volume", "remote", "network", "job", "trigger", "device", "computer", "gpu", "project", "torrent"]);
 
@@ -151,9 +157,9 @@ const Node: React.FC<{
 	const { t, i18n } = useTranslation();
 	const Icon = ICONS[node.kind];
 	const calls = node.requestsToday ?? 0;
-	const label = node.kind === "site" || node.kind === "notify" || node.kind === "computer" || node.kind === "gpu" || node.kind === "torrent" ? t(`projects.map.kinds.${node.kind}`) : node.label;
+	const label = node.kind === "site" || node.kind === "edge" || node.kind === "notify" || node.kind === "computer" || node.kind === "gpu" || node.kind === "torrent" ? t(`projects.map.kinds.${node.kind}`) : node.label;
 	const facts = [
-		node.kind === "site" || node.kind === "notify" || node.kind === "computer" || node.kind === "gpu" || node.kind === "torrent" ? null : t(`projects.map.kinds.${node.kind}`),
+		node.kind === "site" || node.kind === "notify" || node.kind === "computer" || node.kind === "gpu" || node.kind === "torrent" || node.kind === "edge" ? null : t(`projects.map.kinds.${node.kind}`),
 		detailOf(node, t),
 		node.isPublic ? t("projects.map.public") : null,
 		calls > 0 ? t("projects.api.requests", { count: calls, formatted: new Intl.NumberFormat(i18n.language).format(calls) }) : null,

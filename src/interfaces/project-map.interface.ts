@@ -1,4 +1,4 @@
-export type MapNodeKind = "page" | "widget" | "site" | "endpoint" | "job" | "trigger" | "table" | "store" | "volume" | "remote" | "network" | "notify" | "device" | "computer" | "gpu" | "project" | "torrent";
+export type MapNodeKind = "page" | "widget" | "site" | "edge" | "endpoint" | "job" | "trigger" | "table" | "store" | "volume" | "remote" | "network" | "notify" | "device" | "computer" | "gpu" | "project" | "torrent";
 export type MapEdgeKind = "calls" | "reads" | "writes" | "sends";
 
 export interface MapNode {

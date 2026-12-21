@@ -1054,6 +1054,7 @@
 				"page": "page",
 				"widget": "Widget",
 				"site": "Public site",
+				"edge": "Cloudflare edge",
 				"endpoint": "API path",
 				"job": "task",
 				"table": "table",
@@ -1069,6 +1070,10 @@
 				"project": "another project",
 				"torrent": "Torrents"
 			},
+			"edge-detail_one": "{{count}} file · {{version}}",
+			"edge-detail_other": "{{count}} files · {{version}}",
+			"edge-files_one": "{{count}} file",
+			"edge-files_other": "{{count}} files",
 			"edges": {
 				"calls": "calls",
 				"reads": "reads",

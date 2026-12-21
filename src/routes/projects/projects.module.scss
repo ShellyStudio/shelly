@@ -1034,6 +1034,11 @@
 		color: var(--base-color-category-other);
 	}
 
+	.map__node--edge & {
+		background-color: var(--base-color-warning-soft);
+		color: var(--base-color-warning);
+	}
+
 	.map__node--network &,
 	.map__node--notify &,
 	.map__node--device &,

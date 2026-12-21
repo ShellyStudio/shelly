@@ -77,7 +77,9 @@ const NODE_HEIGHT = 70;
 const CELL_PADDING = 60;
 const CELL_GAP = 110;
 
-const isPage = (node: MapNode): boolean => node.kind === "page" || node.kind === "widget" || node.kind === "site";
+const isPage = (node: MapNode): boolean => node.kind === "page" || node.kind === "widget" || node.kind === "edge" || node.kind === "site";
+
+const pageRank = (node: MapNode): number => (node.kind === "site" ? 2 : node.kind === "edge" ? 1 : 0);
 
 const mergedEdges = (edges: MapEdge[], idOf: (id: string) => string): MapEdge[] => {
 	const merged = new Map<string, { edge: MapEdge; labels: string[] }>();
@@ -218,7 +220,7 @@ const gridSchemaOf = (map: ProjectMap, groups: SchemaGroup[]): Schema => {
 		});
 		return targets.length === 0 ? Infinity : targets.reduce((sum, value) => sum + value, 0) / targets.length;
 	}
-	const pageOrder = pages.map((page, index) => ({ page, index, column: pageColumn(page) })).sort((left, right) => Number(left.page.kind === "site") - Number(right.page.kind === "site") || left.column - right.column || left.index - right.index).map(item => item.page);
+	const pageOrder = pages.map((page, index) => ({ page, index, column: pageColumn(page) })).sort((left, right) => pageRank(left.page) - pageRank(right.page) || left.column - right.column || left.index - right.index).map(item => item.page);
 	const byNode = new Map<string, GridCell>();
 	for (const cell of placed) for (const node of [...cell.nodes, ...cell.data]) byNode.set(node.id, cell);
 	return {
@@ -269,7 +271,7 @@ export const schemaOf = (map: ProjectMap): Schema => {
 	const columns = new Map<string, number>();
 	for (const node of map.nodes) columns.set(node.id, isPage(node) ? 0 : LOGIC_KINDS.has(node.kind) ? 1 : 2);
 	columns.set(DATABASE_ID, 2);
-	const pages = map.nodes.filter(isPage).sort((left, right) => Number(left.kind === "site") - Number(right.kind === "site"));
+	const pages = map.nodes.filter(isPage).sort((left, right) => pageRank(left) - pageRank(right));
 	const outside = map.nodes.filter(node => OUTSIDE_KINDS.has(node.kind));
 	const edges = mergedEdges(map.edges, id => (id.startsWith("table:") ? DATABASE_ID : id));
 	const byId = new Map([...map.nodes, ...(database ? [database] : [])].map(node => [node.id, node]));
