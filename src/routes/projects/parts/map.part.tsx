@@ -110,7 +110,10 @@ const formatDuration = (milliseconds: number, language: string): string => (
 
 const EDGE_DETAIL = /^(\d+) files(?: · (\w+))?$/;
 
+export const isSearchPage = (node: MapNode): boolean => node.kind === "endpoint" && node.label.startsWith("PAGE ");
+
 const detailOf = (node: MapNode, t: (key: string, options?: Record<string, unknown>) => string): string | null => {
+	if (isSearchPage(node)) return t(node.detail === "indexed" ? "projects.map.page-indexed" : "projects.map.page-hidden");
 	if (node.kind === "computer" && node.detail) return node.detail.split(", ").map(part => t(`projects.permissions.computer.${part}`)).join(", ");
 	const edge = node.kind === "edge" && node.detail ? EDGE_DETAIL.exec(node.detail) : null;
 	if (edge) return t(edge[2] ? "projects.map.edge-detail" : "projects.map.edge-files", { count: Number(edge[1]), version: edge[2] });
@@ -159,9 +162,9 @@ const Node: React.FC<{
 	const calls = node.requestsToday ?? 0;
 	const label = node.kind === "site" || node.kind === "edge" || node.kind === "notify" || node.kind === "computer" || node.kind === "gpu" || node.kind === "torrent" ? t(`projects.map.kinds.${node.kind}`) : node.label;
 	const facts = [
-		node.kind === "site" || node.kind === "notify" || node.kind === "computer" || node.kind === "gpu" || node.kind === "torrent" || node.kind === "edge" ? null : t(`projects.map.kinds.${node.kind}`),
+		node.kind === "site" || node.kind === "notify" || node.kind === "computer" || node.kind === "gpu" || node.kind === "torrent" || node.kind === "edge" ? null : t(isSearchPage(node) ? "projects.map.search-page" : `projects.map.kinds.${node.kind}`),
 		detailOf(node, t),
-		node.isPublic ? t("projects.map.public") : null,
+		node.isPublic && !isSearchPage(node) ? t("projects.map.public") : null,
 		calls > 0 ? t("projects.api.requests", { count: calls, formatted: new Intl.NumberFormat(i18n.language).format(calls) }) : null,
 		calls > 0 && node.averageMs !== null ? t("projects.map.average", { time: formatDuration(node.averageMs, i18n.language) }) : null,
 		node.lastRun ? t("projects.map.ran", { time: formatRelative(node.lastRun.at, i18n.language), duration: formatDuration(node.lastRun.durationMs, i18n.language) }) : null
@@ -186,6 +189,7 @@ const Node: React.FC<{
 					[projectsStyles["map__node--dim"]]: isDim,
 					[projectsStyles["map__node--active"]]: isActive,
 					[projectsStyles["map__node--warning"]]: !!warning,
+					[projectsStyles["map__node--search"]]: isSearchPage(node),
 					[projectsStyles["map__node--live"]]: calls > 0 || !!node.lastRun,
 					[projectsStyles["map__node--failing"]]: isFailing,
 					[projectsStyles[`map__node--${mark}`]]: !!mark

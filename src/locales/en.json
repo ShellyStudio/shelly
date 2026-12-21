@@ -1253,7 +1253,10 @@
 					"back": "answers",
 					"error": "error"
 				}
-			}
+			},
+			"search-page": "page for search engines",
+			"page-indexed": "indexed",
+			"page-hidden": "hidden from search"
 		},
 		"import": {
 			"files_one": "{{count}} file",
