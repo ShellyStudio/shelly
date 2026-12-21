@@ -6,7 +6,7 @@ import { fetchText, frameOf, useCoverFile, useIslandMedia, useMediaState, Viewer
 import { BackIcon, ForwardIcon, FullscreenIcon, MuteIcon, PauseIcon, PictureInPictureIcon, PlayIcon, VolumeIcon } from "./viewer-icons";
 import { filesApi } from "@/api/files.api";
 import { FileEntry } from "@/interfaces/files.interface";
-import { extensionOf } from "@/utils/file-preview.util";
+import { extensionOf } from "@/utils/files/file-preview.util";
 import { ButtonWidget } from "@/widget";
 
 const SPEEDS = [1, 1.25, 1.5, 2, 0.5, 0.75];

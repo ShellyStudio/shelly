@@ -8,7 +8,7 @@ import editorStyles from "./editor.module.scss";
 import { FIND_FILE_SHORTCUT, FIND_TEXT_SHORTCUT } from "@/constants/shortcut.constant";
 import { useEscapeToClose } from "@/hooks/base-widget/escape-layer.use";
 import { ProjectFile } from "@/interfaces/projects.interface";
-import { fileIconOf } from "@/utils/file-icon.util";
+import { fileIconOf } from "@/utils/files/file-icon.util";
 
 export type FinderMode = "files" | "text";
 

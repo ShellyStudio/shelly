@@ -39,8 +39,8 @@ import {
 import { errorMessage } from "@/utils/api-error.util";
 import { formatBytes, formatDays, formatRelative } from "@/utils/format.util";
 import { Language, setLanguage } from "@/utils/i18n.util";
-import { localPort } from "@/utils/local-server.util";
-import { serverHost } from "@/utils/server-host.util";
+import { localPort } from "@/utils/server/local-server.util";
+import { serverHost } from "@/utils/server/server-host.util";
 
 const NOTIFICATIONS: NotificationKey[] = ["disk", "sign-in", "task-failed", "project-stopped", "update"];
 

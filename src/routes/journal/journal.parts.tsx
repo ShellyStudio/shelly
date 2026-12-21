@@ -11,7 +11,7 @@ import { JournalIcon } from "@/routes/journal/journal-icon.part";
 import { ButtonWidget, NoticeWidget, RevealWidget, SkeletonRowsWidget, SkeletonWidget, StyledTextWidget, TagWidget } from "@/widget";
 import { errorMessage } from "@/utils/api-error.util";
 import { formatBytes, formatRelative, pickLocalized } from "@/utils/format.util";
-import { fileLink } from "@/utils/file-link.util";
+import { fileLink } from "@/utils/files/file-link.util";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 

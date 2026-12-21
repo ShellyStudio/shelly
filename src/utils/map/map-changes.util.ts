@@ -1,5 +1,5 @@
 import { MapChanges, MapEdge, MapNode, ProjectMap } from "@/interfaces/project-map.interface";
-import { DATABASE_ID } from "@/utils/map-schema.util";
+import { DATABASE_ID } from "@/utils/map/map-schema.util";
 
 export type ChangeMark = "added" | "removed" | "changed";
 

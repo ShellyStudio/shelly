@@ -20,7 +20,7 @@ import { ActionsWidget, ButtonWidget, CardWidget, CrossfadeWidget, InputFloating
 import { errorMessage } from "@/utils/api-error.util";
 import { pickLocalized } from "@/utils/format.util";
 import { forgetStorage } from "@/utils/page-storage.util";
-import { projectInterface } from "@/utils/project-code.util";
+import { projectInterface } from "@/utils/code/project-code.util";
 import { hasErrors, isSame } from "@/utils/project-settings.util";
 
 let lastProjectId: string | null = null;

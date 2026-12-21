@@ -5,7 +5,7 @@ import viewerStyles from "./viewer.module.scss";
 import { CodeText, Segmented, useText } from "./text.viewer";
 import { copyText, ViewerHint, ViewerLoading, ViewerMessage, ViewerProps, ViewerSeparator, ViewerTool, ViewerTools } from "./viewer.shared";
 import { CopyIcon } from "./viewer-icons";
-import { extensionOf } from "@/utils/file-preview.util";
+import { extensionOf } from "@/utils/files/file-preview.util";
 
 const CHILD_LIMIT = 500;
 

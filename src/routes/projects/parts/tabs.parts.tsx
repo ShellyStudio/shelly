@@ -7,10 +7,10 @@ import projectsStyles from "../projects.module.scss";
 import { useLeavingList } from "@/hooks/leaving-list.use";
 import { Project, ProjectDomain, ProjectEndpoint, ProjectPermission } from "@/interfaces/projects.interface";
 import { ButtonWidget, CardWidget, CrossfadeWidget, NoticeWidget, RevealWidget, SegmentedControlWidget, StyledTextWidget, TagWidget, ToggleSwitchWidget, TooltipWidget } from "@/widget";
-import { LEGACY_CONFIG_FILE } from "@/utils/shelly-toml.util";
-import { fileIconOf } from "@/utils/file-icon.util";
+import { LEGACY_CONFIG_FILE } from "@/utils/code/shelly-toml.util";
+import { fileIconOf } from "@/utils/files/file-icon.util";
 import { formatRelative } from "@/utils/format.util";
-import { fileRows, requiredFilesOf } from "@/utils/project-code.util";
+import { fileRows, requiredFilesOf } from "@/utils/code/project-code.util";
 import { Empty, Note, PERMISSIONS_EXAMPLE, Row, Schema } from "@/routes/projects/parts/common.parts";
 import { permissionLabel } from "@/utils/permission.util";
 

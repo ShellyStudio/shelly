@@ -1,7 +1,7 @@
 import { PickedFolder } from "@/interfaces/dialog.interface";
 import { ImportFolder } from "@/interfaces/import.interface";
 import { ProjectFile } from "@/interfaces/projects.interface";
-import { FILE_LIMIT_BYTES, fileFromBytes, pathProblem } from "@/utils/project-code.util";
+import { FILE_LIMIT_BYTES, fileFromBytes, pathProblem } from "@/utils/code/project-code.util";
 
 const SKIPPED_FOLDERS = new Set(["node_modules", ".git", "dist", ".next", ".nuxt", ".turbo", ".cache", ".vite", ".svelte-kit", "coverage"]);
 export const FOLDER_PAYLOAD_LIMIT = 60_000_000;

@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import viewerStyles from "./viewer.module.scss";
 import { fetchBytes, ViewerHint, ViewerLoading, ViewerMessage, ViewerProps, ViewerSeparator, ViewerTool, ViewerTools, ViewerTooBigError } from "./viewer.shared";
 import { ZoomInIcon, ZoomOutIcon } from "./viewer-icons";
-import { DOCUMENT_PREVIEW_BYTES } from "@/utils/file-preview.util";
+import { DOCUMENT_PREVIEW_BYTES } from "@/utils/files/file-preview.util";
 
 pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
 

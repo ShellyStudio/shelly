@@ -11,7 +11,7 @@ import { useProjectPage } from "@/hooks/project-page.use";
 import { Project } from "@/interfaces/projects.interface";
 import { ButtonWidget, CardWidget, CrossfadeWidget, RevealWidget, SkeletonWidget, StyledTextWidget, TagWidget, ToggleSwitchWidget } from "@/widget";
 import { pickLocalized } from "@/utils/format.util";
-import { projectInterface } from "@/utils/project-code.util";
+import { projectInterface } from "@/utils/code/project-code.util";
 import { projectIconPng } from "@/utils/project-icon.util";
 import { Empty, Note, Row } from "@/routes/projects/parts/common.parts";
 

@@ -2,9 +2,9 @@ import { CompletionSource } from "@codemirror/autocomplete";
 import { Project, PROJECT_LANGUAGES, ProjectFile, ProjectLanguage } from "@/interfaces/projects.interface";
 import { SdkDoc, SdkModule } from "@/interfaces/sdk.interface";
 import { pickLocalized } from "@/utils/format.util";
-import { CONFIG_FILE, LEGACY_CONFIG_FILE, readShellyToml, UI_FRAMEWORKS } from "@/utils/shelly-toml.util";
+import { CONFIG_FILE, LEGACY_CONFIG_FILE, readShellyToml, UI_FRAMEWORKS } from "@/utils/code/shelly-toml.util";
 
-export { UI_FRAMEWORKS } from "@/utils/shelly-toml.util";
+export { UI_FRAMEWORKS } from "@/utils/code/shelly-toml.util";
 
 export const INTERFACE_FILE = "ui/index.html";
 const REQUIRED_FILES: Record<ProjectLanguage, string[]> = {

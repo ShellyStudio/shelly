@@ -32,13 +32,13 @@ import {
 	ButtonIconWidget, ButtonWidget, CodeEditorTypes, CodeEditorWidget, NoticeWidget, RevealWidget, SegmentedControlWidget, StyledTextWidget, TagWidget, TooltipWidget
 } from "@/widget";
 import { errorMessage } from "@/utils/api-error.util";
-import { canFormat, formatCode, projectFormatOptions } from "@/utils/format-code.util";
-import { isTypeChecked, typescriptService } from "@/utils/typescript-service.util";
+import { canFormat, formatCode, projectFormatOptions } from "@/utils/code/format-code.util";
+import { isTypeChecked, typescriptService } from "@/utils/code/typescript-service.util";
 import { localCache } from "@/utils/local-cache.util";
 import { formatBytes, pickLocalized } from "@/utils/format.util";
-import { codeProblems, FILE_LIMIT_BYTES, fileBytes, SDK_SCOPES, sdkCompletions, sdkDocAt, sdkScopeOf } from "@/utils/project-code.util";
-import { CONFIG_FILE, tomlCompletions, tomlDiagnostics } from "@/utils/shelly-toml.util";
-import { isPythonFile, pythonDiagnostics } from "@/utils/ruff.util";
+import { codeProblems, FILE_LIMIT_BYTES, fileBytes, SDK_SCOPES, sdkCompletions, sdkDocAt, sdkScopeOf } from "@/utils/code/project-code.util";
+import { CONFIG_FILE, tomlCompletions, tomlDiagnostics } from "@/utils/code/shelly-toml.util";
+import { isPythonFile, pythonDiagnostics } from "@/utils/code/ruff.util";
 
 const FILES_WIDTH_KEY = "shelly.editor-files-width";
 const FILES_WIDTH = 220;

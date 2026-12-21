@@ -5,8 +5,8 @@ import { ownerApi } from "@/api/owner.api";
 import { AuthLayout } from "@/layout/auth.layout";
 import { ButtonWidget, InputFloatingWidget, NoticeWidget, RevealWidget, SecretFieldWidget, StyledTextWidget } from "@/widget";
 import { errorMessage } from "@/utils/api-error.util";
-import { serverHost } from "@/utils/server-host.util";
-import { session } from "@/utils/session.util";
+import { serverHost } from "@/utils/server/server-host.util";
+import { session } from "@/utils/server/session.util";
 
 export const SignInRoute: React.FC<{ server: string; onChangeServer: () => void }> = ({ server, onChangeServer }) => {
 	const { t } = useTranslation();

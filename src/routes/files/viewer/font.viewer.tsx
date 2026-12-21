@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import viewerStyles from "./viewer.module.scss";
 import { fetchBytes, ViewerHint, ViewerLoading, ViewerMessage, ViewerProps, ViewerTools, ViewerTooBigError } from "./viewer.shared";
-import { DOCUMENT_PREVIEW_BYTES } from "@/utils/file-preview.util";
+import { DOCUMENT_PREVIEW_BYTES } from "@/utils/files/file-preview.util";
 
 const GLYPHS = "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюяABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789&@#%?!«»—–…€$₴№()[]{}";
 const SIZES = [56, 36, 24, 16];

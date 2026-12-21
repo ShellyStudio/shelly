@@ -19,7 +19,7 @@ import {
 } from "@/widget";
 import { toApiError } from "@/api/http.api";
 import { errorMessage } from "@/utils/api-error.util";
-import { FolderTooBigError, readFolder, readPickedFolder } from "@/utils/import-folder.util";
+import { FolderTooBigError, readFolder, readPickedFolder } from "@/utils/files/import-folder.util";
 import { slugOf } from "@/utils/slug.util";
 import { defaultFixes, ImportReportPart, unfixedBlockers } from "./import-report.part";
 

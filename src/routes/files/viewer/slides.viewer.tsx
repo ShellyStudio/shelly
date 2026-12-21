@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import viewerStyles from "./viewer.module.scss";
 import { fetchBytes, ViewerHint, ViewerLoading, ViewerMessage, ViewerProps, ViewerTooBigError } from "./viewer.shared";
-import { DOCUMENT_PREVIEW_BYTES } from "@/utils/file-preview.util";
+import { DOCUMENT_PREVIEW_BYTES } from "@/utils/files/file-preview.util";
 
 const EMU_PER_POINT = 12700;
 const LEVEL_INDENT = 457200;

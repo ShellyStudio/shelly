@@ -4,7 +4,7 @@ import type { Object3D } from "three";
 import viewerStyles from "./viewer.module.scss";
 import { fetchBytes, ViewerHint, ViewerLoading, ViewerMessage, ViewerProps, ViewerTool, ViewerTools, ViewerTooBigError } from "./viewer.shared";
 import { ResetViewIcon, WireframeIcon } from "./viewer-icons";
-import { DOCUMENT_PREVIEW_BYTES, extensionOf } from "@/utils/file-preview.util";
+import { DOCUMENT_PREVIEW_BYTES, extensionOf } from "@/utils/files/file-preview.util";
 
 type Stats = { triangles: number; materials: number; size: [number, number, number] }
 

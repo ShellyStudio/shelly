@@ -7,7 +7,7 @@ import viewerStyles from "./viewer.module.scss";
 import { Segmented } from "./text.viewer";
 import { decodeLoose, fetchBytes, ViewerHint, ViewerLoading, ViewerMessage, ViewerProps, ViewerSeparator, ViewerTool, ViewerTools, ViewerTooBigError } from "./viewer.shared";
 import { ArrowLeftIcon, ArrowRightIcon } from "./viewer-icons";
-import { DOCUMENT_PREVIEW_BYTES } from "@/utils/file-preview.util";
+import { DOCUMENT_PREVIEW_BYTES } from "@/utils/files/file-preview.util";
 
 type Chapter = { path: string; title: string | null }
 type Book = { zip: JSZip; title: string | null; author: string | null; spine: string[]; toc: Chapter[] }

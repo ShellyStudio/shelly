@@ -7,7 +7,7 @@ import { filesApi } from "@/api/files.api";
 import { FileEntry } from "@/interfaces/files.interface";
 import { ButtonWidget, PopupWidget } from "@/widget";
 import { formatBytes } from "@/utils/format.util";
-import { PreviewKind, previewKind, typeLabel } from "@/utils/file-preview.util";
+import { PreviewKind, previewKind, typeLabel } from "@/utils/files/file-preview.util";
 
 class ViewerBoundary extends React.Component<{ text: string; action: string; children: React.ReactNode }, { isBroken: boolean }> {
 	state = { isBroken: false }

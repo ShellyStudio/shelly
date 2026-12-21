@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import viewerStyles from "./viewer.module.scss";
 import { CodeText, Segmented, useText } from "./text.viewer";
 import { ViewerHint, ViewerLoading, ViewerMessage, ViewerProps, ViewerTools } from "./viewer.shared";
-import { extensionOf } from "@/utils/file-preview.util";
+import { extensionOf } from "@/utils/files/file-preview.util";
 
 const ROW_LIMIT = 2000;
 const DELIMITERS = [",", ";", "\t", "|"];

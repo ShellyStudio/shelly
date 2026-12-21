@@ -16,9 +16,9 @@ import { GpuHelperBar } from "@/layout/gpu-helper/gpu-helper.layout";
 import { LogoLayout } from "@/layout/logo.layout";
 import { UpdatesBar } from "@/layout/updates/updates.layout";
 import { ScaleRouteWidget } from "@/widget";
-import { connectionLost } from "@/utils/connection-lost.util";
-import { serverName } from "@/utils/server-name.util";
-import { session } from "@/utils/session.util";
+import { connectionLost } from "@/utils/server/connection-lost.util";
+import { serverName } from "@/utils/server/server-name.util";
+import { session } from "@/utils/server/session.util";
 
 const STUCK_AFTER_PX = 0;
 

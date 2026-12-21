@@ -11,12 +11,12 @@ import { FlowView } from "@/routes/projects/parts/map-flow.part";
 import { callsLabelOf, linkLabelOf, MODULE_COLUMNS, ModuleCard, moduleColumnOf, touchedBy } from "@/routes/projects/parts/map-modules.part";
 import { Project } from "@/interfaces/projects.interface";
 import { CardWidget, NoticeWidget, RevealWidget, SelectOptionWidget, SkeletonWidget, StyledTextWidget, TooltipWidget } from "@/widget";
-import { PORT_GAP, portsNeeded, routeEdges } from "@/utils/map-route.util";
-import { DATABASE_ID, GridCell, Schema, schemaOf } from "@/utils/map-schema.util";
-import { ArrowSide, routeGrid } from "@/utils/map-grid-route.util";
-import { median, neighboursOf, orderColumns } from "@/utils/map-order.util";
+import { PORT_GAP, portsNeeded, routeEdges } from "@/utils/map/map-route.util";
+import { DATABASE_ID, GridCell, Schema, schemaOf } from "@/utils/map/map-schema.util";
+import { ArrowSide, routeGrid } from "@/utils/map/map-grid-route.util";
+import { median, neighboursOf, orderColumns } from "@/utils/map/map-order.util";
 import { formatRelative } from "@/utils/format.util";
-import { ChangeMark, changeCount, hasMapChanges, marksOf, withRemoved } from "@/utils/map-changes.util";
+import { ChangeMark, changeCount, hasMapChanges, marksOf, withRemoved } from "@/utils/map/map-changes.util";
 
 type IconComponent = React.FC<{ size?: number; className?: string }>;
 

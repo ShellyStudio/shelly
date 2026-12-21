@@ -22,9 +22,9 @@ import {
 	StyledTextWidget, TagWidget, TextAreaWidget, ToggleSwitchWidget, TooltipWidget
 } from "@/widget";
 import { errorMessage } from "@/utils/api-error.util";
-import { fileIconOf } from "@/utils/file-icon.util";
+import { fileIconOf } from "@/utils/files/file-icon.util";
 import { formatBytes, pickLocalized } from "@/utils/format.util";
-import { FILE_LIMIT_BYTES, fileFromBytes, fileRows, languageOf, pathProblem, requiredFilesOf, safeFileName, sdkDocGroups } from "@/utils/project-code.util";
+import { FILE_LIMIT_BYTES, fileFromBytes, fileRows, languageOf, pathProblem, requiredFilesOf, safeFileName, sdkDocGroups } from "@/utils/code/project-code.util";
 
 const FileIcon: React.FC<{ path: string; kind: "file" | "folder" }> = ({ path, kind }) => {
 	const Icon = fileIconOf(path, kind);

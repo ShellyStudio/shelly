@@ -1,5 +1,5 @@
 import { MapEdge, MapNode, MapNodeKind, ProjectMap } from "@/interfaces/project-map.interface";
-import { orderColumns } from "@/utils/map-order.util";
+import { orderColumns } from "@/utils/map/map-order.util";
 
 export const DATABASE_ID = "database";
 

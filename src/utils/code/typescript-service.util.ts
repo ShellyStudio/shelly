@@ -6,7 +6,7 @@ const waiting = new Map<number, (result: TypeResponse["result"]) => void>();
 
 const send = <T extends TypeResponse["result"]>(request: TypeRequest): Promise<T> => {
 	if (!worker) {
-		worker = new Worker(new URL("../workers/typescript.worker.ts", import.meta.url), { type: "module" });
+		worker = new Worker(new URL("../../workers/typescript.worker.ts", import.meta.url), { type: "module" });
 		worker.onmessage = (event: MessageEvent<TypeResponse>) => {
 			waiting.get(event.data.id)?.(event.data.result);
 			waiting.delete(event.data.id);

@@ -13,7 +13,7 @@ import { InstallRoute } from "@/routes/install.route";
 import { AuthLayout } from "@/layout/auth.layout";
 import { ButtonIconWidget, ButtonWidget, InputFloatingWidget, NoticeWidget, RevealWidget, StyledTextWidget, SwapWidget } from "@/widget";
 import { errorMessage } from "@/utils/api-error.util";
-import { serverHost } from "@/utils/server-host.util";
+import { serverHost } from "@/utils/server/server-host.util";
 
 export const ServerRoute: React.FC<{
 	onConnected: (address: string) => void;

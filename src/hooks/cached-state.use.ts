@@ -1,5 +1,5 @@
 import { SetStateAction, useCallback, useState } from "react";
-import { session } from "@/utils/session.util";
+import { session } from "@/utils/server/session.util";
 
 const cache = new Map<string, unknown>();
 

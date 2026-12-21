@@ -6,7 +6,7 @@ import { ArchiveItem, ArchiveTooBigError, readTar, readTarGz, readZip } from "./
 import { ViewerHint, ViewerLoading, ViewerMessage, ViewerProps } from "./viewer.shared";
 import { FileIcon, FolderIcon, LockIcon } from "./viewer-icons";
 import { formatBytes } from "@/utils/format.util";
-import { extensionOf } from "@/utils/file-preview.util";
+import { extensionOf } from "@/utils/files/file-preview.util";
 
 type Folder = { name: string; path: string; folders: Map<string, Folder>; files: ArchiveItem[]; sizeBytes: number; count: number }
 

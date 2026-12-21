@@ -7,7 +7,7 @@ import { windowApi } from "@/api/window.api";
 import { useIsMaximized } from "@/hooks/maximized.use";
 import { NAUTILUS } from "@/layout/logo.layout";
 import { ButtonIconWidget, RevealWidget, StyledTextWidget, TagWidget, TooltipWidget } from "@/widget";
-import { connectionLost } from "@/utils/connection-lost.util";
+import { connectionLost } from "@/utils/server/connection-lost.util";
 
 const IS_MAC = navigator.userAgent.includes("Mac");
 

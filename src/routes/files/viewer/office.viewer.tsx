@@ -5,7 +5,7 @@ import type { WorkBook } from "xlsx";
 import viewerStyles from "./viewer.module.scss";
 import { fetchBytes, ViewerHint, ViewerLoading, ViewerMessage, ViewerProps, ViewerTool, ViewerTools, ViewerTooBigError } from "./viewer.shared";
 import { ZoomInIcon, ZoomOutIcon } from "./viewer-icons";
-import { DOCUMENT_PREVIEW_BYTES } from "@/utils/file-preview.util";
+import { DOCUMENT_PREVIEW_BYTES } from "@/utils/files/file-preview.util";
 
 const ROW_LIMIT = 1000;
 const COLUMN_LIMIT = 60;

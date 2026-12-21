@@ -23,7 +23,7 @@ import {
 import { toApiError } from "@/api/http.api";
 import { errorMessage } from "@/utils/api-error.util";
 import { formatBytes } from "@/utils/format.util";
-import { droppedEntries, readDropped } from "@/utils/dropped-files.util";
+import { droppedEntries, readDropped } from "@/utils/files/dropped-files.util";
 
 type Naming = { mode: "folder" } | { mode: "rename"; entry: FileEntry }
 

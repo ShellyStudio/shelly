@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import viewerStyles from "./viewer.module.scss";
 import { fetchBytes, ViewerLoading, ViewerMessage, ViewerProps, ViewerSeparator, ViewerTool, ViewerTools, ViewerTooBigError } from "./viewer.shared";
 import { InfoIcon, RotateIcon, ZoomInIcon, ZoomOutIcon } from "./viewer-icons";
-import { DOCUMENT_PREVIEW_BYTES, extensionOf } from "@/utils/file-preview.util";
+import { DOCUMENT_PREVIEW_BYTES, extensionOf } from "@/utils/files/file-preview.util";
 
 const ZOOM_STEPS = [0.1, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8];
 const EXIF_KINDS = ["jpg", "jpeg", "heic", "heif", "tif", "tiff", "png", "webp", "avif"];

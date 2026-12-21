@@ -1,5 +1,5 @@
 import type { Options, Plugin } from "prettier";
-import { formatPython, isPythonFile } from "@/utils/ruff.util";
+import { formatPython, isPythonFile } from "@/utils/code/ruff.util";
 
 interface Formatter {
 	parser: string;

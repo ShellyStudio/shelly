@@ -13,7 +13,7 @@ import {
 } from "@/widget";
 import { errorMessage } from "@/utils/api-error.util";
 import { formatRelative } from "@/utils/format.util";
-import { GitGraphRow, gitGraph } from "@/utils/git-graph.util";
+import { GitGraphRow, gitGraph } from "@/utils/code/git-graph.util";
 
 const LANE_PX = 14;
 const ROW_PX = 44;

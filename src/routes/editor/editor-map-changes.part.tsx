@@ -5,7 +5,7 @@ import { ProjectMapView } from "@/interfaces/project-map.interface";
 import { Project, ProjectFileChange } from "@/interfaces/projects.interface";
 import { MapChangesList } from "@/routes/projects/parts/map-changes.part";
 import { ButtonWidget, PopupWidget, RevealWidget } from "@/widget";
-import { changeCount, hasMapChanges } from "@/utils/map-changes.util";
+import { changeCount, hasMapChanges } from "@/utils/map/map-changes.util";
 
 const PREVIEW_DELAY_MS = 800;
 

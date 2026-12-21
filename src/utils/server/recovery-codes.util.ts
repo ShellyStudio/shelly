@@ -1,6 +1,6 @@
 import { dialogApi } from "@/api/dialog.api";
 import i18n from "@/utils/i18n.util";
-import { serverHost } from "@/utils/server-host.util";
+import { serverHost } from "@/utils/server/server-host.util";
 
 const FILE_NAME = "shelly-recovery-codes.txt";
 

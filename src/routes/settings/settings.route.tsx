@@ -11,8 +11,8 @@ import { NotificationKey, Session, Settings as SettingsData, SettingsSection } f
 import { GpuSection } from "@/routes/settings/gpu.part";
 import { Settings } from "@/routes/settings/settings.parts";
 import { ButtonWidget, CrossfadeWidget, NoticeWidget, PopupWidget, RevealWidget, SkeletonRevealWidget, StyledTextWidget } from "@/widget";
-import { downloadRecoveryCodes } from "@/utils/recovery-codes.util";
-import { serverName } from "@/utils/server-name.util";
+import { downloadRecoveryCodes } from "@/utils/server/recovery-codes.util";
+import { serverName } from "@/utils/server/server-name.util";
 
 const SECTIONS: SettingsSection[] = ["security", "sessions", "server", "gpu", ...(IS_AI_READY ? ["ai" as const] : []), "github", "notifications", "app"];
 

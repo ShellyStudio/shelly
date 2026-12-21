@@ -6,7 +6,7 @@ import { AudioTags, flacEnd, id3Size, readFlac, readId3, TAG_LIMIT } from "./aud
 import { fetchRange, thumbnailOf, useCoverFile, useIslandMedia, useMediaState, ViewerHint, ViewerMessage, ViewerProps } from "./viewer.shared";
 import { clockOf } from "./video.viewer";
 import { MusicIcon, NextIcon, PauseIcon, PlayIcon, PreviousIcon } from "./viewer-icons";
-import { extensionOf, previewKind } from "@/utils/file-preview.util";
+import { extensionOf, previewKind } from "@/utils/files/file-preview.util";
 
 const HEAD_BYTES = 256 * 1024;
 const WAVE_LIMIT = 48 * 1024 * 1024;

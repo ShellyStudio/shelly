@@ -6,7 +6,7 @@ import editorStyles from "./editor.module.scss";
 import { ArrowDown2Icon } from "@/assets/icons/iconly/bold";
 import { DropdownMenuHandle } from "@/interfaces/base-widgets.interface";
 import { TypeProblem } from "@/interfaces/typescript.interface";
-import { fileIconOf } from "@/utils/file-icon.util";
+import { fileIconOf } from "@/utils/files/file-icon.util";
 import { DropdownMenuWidget } from "@/widget";
 
 const PROBLEM_LIMIT = 1000;

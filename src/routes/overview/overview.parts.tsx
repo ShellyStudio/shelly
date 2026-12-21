@@ -11,7 +11,7 @@ import {
 	SkeletonHeadingWidget, SkeletonLineWidget, SkeletonWidget, StatSkeletonWidget, StatWidget, StyledTextWidget, SwapWidget, TagWidget
 } from "@/widget";
 import { formatBytes, formatDays, formatPercent, formatRelative, formatWeekday, pickLocalized } from "@/utils/format.util";
-import { fileLink } from "@/utils/file-link.util";
+import { fileLink } from "@/utils/files/file-link.util";
 
 const PROJECT_ICONS = { folder: FolderIcon, camera: CameraIcon, bot: ChatIcon, music: VolumeUpIcon, globe: GlobeIcon } satisfies Record<ProjectIcon, unknown>;
 const CATEGORY_COLORS: Record<FileCategory, string> = {

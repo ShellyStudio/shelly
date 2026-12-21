@@ -7,7 +7,7 @@ import { CopyIcon, WrapIcon } from "./viewer-icons";
 import { filesApi } from "@/api/files.api";
 import { CodeEditorWidget } from "@/widget";
 import { formatBytes } from "@/utils/format.util";
-import { extensionOf, languageName, TEXT_PREVIEW_BYTES } from "@/utils/file-preview.util";
+import { extensionOf, languageName, TEXT_PREVIEW_BYTES } from "@/utils/files/file-preview.util";
 
 type Loaded = { status: "loading" } | { status: "ready"; text: string } | { status: "failed" }
 

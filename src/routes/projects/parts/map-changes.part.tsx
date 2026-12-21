@@ -3,7 +3,7 @@ import React from "react";
 import { useTranslation } from "react-i18next";
 import projectsStyles from "../projects.module.scss";
 import { MapChanges, MapNode, ProjectMap } from "@/interfaces/project-map.interface";
-import { rowsOf } from "@/utils/map-changes.util";
+import { rowsOf } from "@/utils/map/map-changes.util";
 
 const SIGNS = { added: "+", removed: "−", changed: "~" }
 

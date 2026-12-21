@@ -9,9 +9,9 @@ import { AuthLayout } from "@/layout/auth.layout";
 import { ButtonWidget, InputFloatingWidget, NoticeWidget, RevealWidget, SecretFieldWidget, StyledTextWidget, VerificationCodeGroupWidget } from "@/widget";
 import { errorMessage } from "@/utils/api-error.util";
 import { formatBytes } from "@/utils/format.util";
-import { downloadRecoveryCodes } from "@/utils/recovery-codes.util";
-import { serverHost } from "@/utils/server-host.util";
-import { session } from "@/utils/session.util";
+import { downloadRecoveryCodes } from "@/utils/server/recovery-codes.util";
+import { serverHost } from "@/utils/server/server-host.util";
+import { session } from "@/utils/server/session.util";
 
 type Step = "password" | "code" | "codes";
 

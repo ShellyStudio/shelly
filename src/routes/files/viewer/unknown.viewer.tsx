@@ -5,7 +5,7 @@ import { CodeText } from "./text.viewer";
 import { fetchRange, fetchText, ViewerLoading, ViewerProps } from "./viewer.shared";
 import { ButtonWidget, StyledTextWidget } from "@/widget";
 import { formatBytes } from "@/utils/format.util";
-import { TEXT_PREVIEW_BYTES, typeLabel } from "@/utils/file-preview.util";
+import { TEXT_PREVIEW_BYTES, typeLabel } from "@/utils/files/file-preview.util";
 
 const SNIFF_BYTES = 8192;
 

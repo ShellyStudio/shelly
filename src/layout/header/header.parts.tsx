@@ -21,9 +21,9 @@ import { Overview } from "@/interfaces/overview.interface";
 import { ButtonIconWidget, ButtonWidget, CrossfadeWidget, DropdownMenuWidget, InputSearchWidget, PopupWidget, StyledTextWidget, TagWidget, TooltipWidget } from "@/widget";
 import { CreateProjectPopup } from "@/routes/projects/create-project.popup";
 import { formatRelative, pickLocalized } from "@/utils/format.util";
-import { serverHost } from "@/utils/server-host.util";
-import { serverName } from "@/utils/server-name.util";
-import { fileLink } from "@/utils/file-link.util";
+import { serverHost } from "@/utils/server/server-host.util";
+import { serverName } from "@/utils/server/server-name.util";
+import { fileLink } from "@/utils/files/file-link.util";
 
 const NOTIFICATION_ICONS: Record<NotificationKind, IconComponent> = { snapshot: RestoreIcon, disk: DangerIcon, project: BoxIcon, "sign-in": LoginIcon, update: UploadIcon }
 

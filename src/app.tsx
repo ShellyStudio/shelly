@@ -30,8 +30,8 @@ import { WelcomeRoute } from "@/routes/welcome.route";
 import { appApi, Welcome } from "@/api/app.api";
 import { ButtonWidget, NoticeWidget } from "@/widget";
 import { errorMessage } from "@/utils/api-error.util";
-import { localPort } from "@/utils/local-server.util";
-import { session } from "@/utils/session.util";
+import { localPort } from "@/utils/server/local-server.util";
+import { session } from "@/utils/server/session.util";
 
 const EditorRoute = React.lazy(() => import("@/routes/editor/editor.route").then(module => ({ default: module.EditorRoute })));
 
