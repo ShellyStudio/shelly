@@ -358,10 +358,20 @@ mod tests {
         };
         let progress = |payload: Value| println!("progress {payload}");
         tauri::async_runtime::block_on(async {
-            let archive = std::fs::read(std::env::var("SHELLY_TEST_ARCHIVE").expect("SHELLY_TEST_ARCHIVE")).expect("archive");
-            let first = install_inner(&progress, &target(None), &archive).await.err().expect("needs confirmation");
+            let archive = std::env::var("SHELLY_TEST_ARCHIVE").ok().map(|path| std::fs::read(path).expect("archive"));
+            let attempt = |fingerprint: Option<String>| {
+                let target = target(fingerprint);
+                let archive = archive.clone();
+                async move {
+                    match archive {
+                        Some(archive) => install_inner(&progress, &target, &archive).await,
+                        None => install(&progress, target).await
+                    }
+                }
+            };
+            let first = attempt(None).await.err().expect("needs confirmation");
             let fingerprint = first.details.get("fingerprint").and_then(Value::as_str).map(str::to_string);
-            match install_inner(&progress, &target(fingerprint), &archive).await {
+            match attempt(fingerprint).await {
                 Ok(installed) => println!("installed {} {:?}", installed.address, installed.setup_key),
                 Err(failure) => panic!("{} {:?}", failure.code, failure.details)
             }
