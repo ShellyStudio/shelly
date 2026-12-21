@@ -1,5 +1,5 @@
 use russh::client::{self, Handle};
-use russh::keys::{HashAlg, PublicKeyOrCertificate};
+use russh::keys::{HashAlg, PrivateKey, PrivateKeyWithHashAlg, PublicKeyOrCertificate};
 use russh::ChannelMsg;
 use serde::Serialize;
 use serde_json::{json, Map, Value};
@@ -15,16 +15,41 @@ const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
 const KEEPALIVE: Duration = Duration::from_secs(20);
 const LOG_LINES: usize = 60;
 const UPLOAD: &str = r#"rm -rf "$HOME/.shelly-install" && mkdir -p "$HOME/.shelly-install" && tar -xzf - -C "$HOME/.shelly-install" && sed -i 's/\r$//' "$HOME/.shelly-install/scripts/"*.sh"#;
+const TAILSCALE_KEY_FILE: &str = r#""$HOME/.shelly-install/tailscale-key""#;
 
 static IS_INSTALLING: AtomicBool = AtomicBool::new(false);
+
+pub enum Auth {
+    Password(String),
+    Key { path: String, passphrase: Option<String> }
+}
+
+pub struct Vps {
+    pub tailscale_key: String,
+    pub is_keys_only: bool
+}
 
 pub struct Target {
     pub host: String,
     pub port: u16,
     pub user: String,
-    pub password: String,
+    pub auth: Auth,
     pub fingerprint: Option<String>,
-    pub with_zfs: bool
+    pub with_zfs: bool,
+    pub vps: Option<Vps>
+}
+
+pub fn is_tailscale_key(key: &str) -> bool {
+    key.starts_with("tskey-") && key.len() <= 200 && key.chars().all(|char| char.is_ascii_alphanumeric() || char == '-')
+}
+
+fn load_key(path: &str, passphrase: Option<&str>) -> Result<PrivateKey, ApiError> {
+    russh::keys::load_secret_key(path, passphrase).map_err(|failure| match failure {
+        russh::keys::Error::KeyIsEncrypted => error("key-passphrase", json!({})),
+        russh::keys::Error::IO(_) => error("key-missing", json!({})),
+        _ if passphrase.is_some() => error("key-passphrase-wrong", json!({})),
+        _ => error("key-unreadable", json!({}))
+    })
 }
 
 #[derive(Serialize)]
@@ -92,7 +117,7 @@ pub(crate) fn strip_ansi(line: &str) -> String {
 
 #[derive(Default)]
 pub(crate) struct Lines {
-    pub done: Option<(u16, Option<String>)>,
+    pub done: Option<(u16, Option<String>, Option<String>)>,
     pub failure: Option<String>,
     pub marker: Option<&'static str>
 }
@@ -105,8 +130,9 @@ impl Lines {
             let mut parts = rest.split_whitespace();
             let port = parts.next().and_then(|port| port.parse::<u16>().ok());
             let key = parts.next().filter(|key| *key != "-" && key.len() <= 32).map(str::to_string);
+            let address = parts.next().filter(|address| address.len() <= 253 && address.chars().all(|char| char.is_ascii_alphanumeric() || char == '.' || char == '-')).map(str::to_string);
             if let Some(port) = port {
-                self.done = Some((port, key));
+                self.done = Some((port, key, address));
             }
         } else if let Some(message) = line.strip_prefix("@@fail ") {
             self.failure = Some(message.trim().chars().take(300).collect());
@@ -186,6 +212,10 @@ async fn run(handle: &Handle<Checker>, command: &str, input: &[u8], mut on_line:
 }
 
 async fn open(target: &Target) -> Result<Handle<Checker>, ApiError> {
+    let key = match &target.auth {
+        Auth::Key { path, passphrase } => Some(load_key(path, passphrase.as_deref())?),
+        Auth::Password(_) => None
+    };
     let seen = Arc::new(Mutex::new(None));
     let checker = Checker { expected: target.fingerprint.clone(), seen: seen.clone() };
     let config = Arc::new(client::Config { keepalive_interval: Some(KEEPALIVE), inactivity_timeout: None, ..client::Config::default() });
@@ -202,18 +232,29 @@ async fn open(target: &Target) -> Result<Handle<Checker>, ApiError> {
             });
         }
     };
-    let auth = handle.authenticate_password(target.user.clone(), target.password.clone()).await.map_err(|_| error("ssh-unreachable", json!({})))?;
+    let auth = match (key, &target.auth) {
+        (Some(key), _) => {
+            let hash = handle.best_supported_rsa_hash().await.ok().flatten().flatten();
+            handle.authenticate_publickey(target.user.clone(), PrivateKeyWithHashAlg::new(Arc::new(key), hash)).await
+        }
+        (None, Auth::Password(password)) => handle.authenticate_password(target.user.clone(), password.clone()).await,
+        (None, Auth::Key { .. }) => return Err(error("key-unreadable", json!({})))
+    }.map_err(|_| error("ssh-unreachable", json!({})))?;
     if !auth.success() {
-        return Err(error("ssh-denied", json!({})));
+        return Err(error(if matches!(target.auth, Auth::Key { .. }) { "ssh-key-denied" } else { "ssh-denied" }, json!({})));
     }
     Ok(handle)
 }
 
 fn install_command(target: &Target) -> String {
-    let options = if target.with_zfs { "--machine" } else { "--machine --no-zfs" };
+    let options = match &target.vps {
+        Some(vps) => format!("--machine --vps --tailscale-key-file={TAILSCALE_KEY_FILE}{}", if vps.is_keys_only { " --ssh-keys-only" } else { "" }),
+        None if target.with_zfs => "--machine".to_string(),
+        None => "--machine --no-zfs".to_string()
+    };
     let script = format!(r#"bash "$HOME/.shelly-install/scripts/install.sh" {options}"#);
     format!(
-        "if [ \"$(id -u)\" -eq 0 ]; then {script} </dev/null; else command -v sudo >/dev/null || {{ echo @@no-sudo; exit 70; }}; sudo -S -p '' -v 2>/dev/null || {{ echo @@sudo-denied; exit 70; }}; sudo -n {script} </dev/null; fi"
+        "if [ \"$(id -u)\" -eq 0 ]; then {script} </dev/null; else command -v sudo >/dev/null || {{ echo @@no-sudo; exit 70; }}; sudo -n true 2>/dev/null || sudo -S -p '' -v 2>/dev/null || {{ echo @@sudo-denied; exit 70; }}; sudo -n {script} </dev/null; fi"
     )
 }
 
@@ -239,16 +280,31 @@ async fn install_inner(emit: &(dyn Fn(Value) + Sync), target: &Target, core: &[u
     if uploaded.status != Some(0) {
         return Err(error("install-failed", json!({ "log": Vec::from(uploaded.lines) })));
     }
+    if let Some(vps) = &target.vps {
+        let saved = run(&handle, &format!("umask 077 && cat > {TAILSCALE_KEY_FILE}"), vps.tailscale_key.as_bytes(), |_| {}).await.map_err(lost)?;
+        if saved.status != Some(0) {
+            return Err(error("install-failed", json!({ "log": Vec::from(saved.lines) })));
+        }
+    }
     emit(json!({ "step": "start" }));
     let mut lines = Lines::default();
-    let password = format!("{}\n", target.password);
+    let password = match &target.auth {
+        Auth::Password(password) => format!("{password}\n"),
+        Auth::Key { .. } => "\n".to_string()
+    };
     let output = run(&handle, &install_command(target), password.as_bytes(), |line| lines.read(line, emit)).await.map_err(lost)?;
+    if target.vps.is_some() {
+        let _ = run(&handle, &format!("rm -f {TAILSCALE_KEY_FILE}"), &[], |_| {}).await;
+    }
     let _ = handle.disconnect(russh::Disconnect::ByApplication, "", "en").await;
     if let Some(code) = lines.marker {
         return Err(error(code, json!({})));
     }
     match (output.status, lines.done.clone()) {
-        (Some(0), Some((port, setup_key))) => Ok(Installed { address: format!("http://{}:{port}", target.host), setup_key }),
+        (Some(0), Some((port, setup_key, address))) => {
+            let host = address.filter(|_| target.vps.is_some()).unwrap_or_else(|| target.host.clone());
+            Ok(Installed { address: format!("http://{host}:{port}"), setup_key })
+        }
         _ => Err(lines.failed(Vec::from(output.lines)))
     }
 }
@@ -268,6 +324,51 @@ mod tests {
     }
 
     #[test]
+    fn reads_the_tailscale_address_from_the_done_line() {
+        let mut lines = Lines::default();
+        lines.read("@@done 3100 RTP8-B7L9-BZCB 100.64.0.5", &|_| {});
+        assert_eq!(lines.done, Some((3100, Some("RTP8-B7L9-BZCB".to_string()), Some("100.64.0.5".to_string()))));
+        let mut old = Lines::default();
+        old.read("@@done 3100 -", &|_| {});
+        assert_eq!(old.done, Some((3100, None, None)));
+        let mut odd = Lines::default();
+        odd.read("@@done 3100 - $(reboot)", &|_| {});
+        assert_eq!(odd.done, Some((3100, None, None)));
+    }
+
+    #[test]
+    fn accepts_only_tailscale_auth_keys() {
+        assert!(is_tailscale_key("tskey-auth-kAbC123CNTRL-xyz"));
+        assert!(!is_tailscale_key("tskey-auth-x\"; reboot"));
+        assert!(!is_tailscale_key("auth-key"));
+    }
+
+    #[test]
+    #[ignore]
+    fn installs_on_a_vps_with_a_key_from_the_environment() {
+        let (host, port) = split_host(&std::env::var("SHELLY_TEST_SSH").expect("SHELLY_TEST_SSH")).expect("host");
+        let target = |fingerprint: Option<String>| Target {
+            host: host.clone(),
+            port,
+            user: std::env::var("SHELLY_TEST_USER").expect("SHELLY_TEST_USER"),
+            auth: Auth::Key { path: std::env::var("SHELLY_TEST_KEY").expect("SHELLY_TEST_KEY"), passphrase: None },
+            fingerprint,
+            with_zfs: false,
+            vps: Some(Vps { tailscale_key: std::env::var("SHELLY_TEST_TAILSCALE").unwrap_or_else(|_| "tskey-auth-unused".to_string()), is_keys_only: true })
+        };
+        let progress = |payload: Value| println!("progress {payload}");
+        tauri::async_runtime::block_on(async {
+            let archive = std::fs::read(std::env::var("SHELLY_TEST_ARCHIVE").expect("SHELLY_TEST_ARCHIVE")).expect("archive");
+            let first = install_inner(&progress, &target(None), &archive).await.err().expect("needs confirmation");
+            let fingerprint = first.details.get("fingerprint").and_then(Value::as_str).map(str::to_string);
+            match install_inner(&progress, &target(fingerprint), &archive).await {
+                Ok(installed) => println!("installed {} {:?}", installed.address, installed.setup_key),
+                Err(failure) => panic!("{} {:?}", failure.code, failure.details)
+            }
+        });
+    }
+
+    #[test]
     #[ignore]
     fn installs_over_ssh_from_the_environment() {
         let host = std::env::var("SHELLY_TEST_SSH").expect("SHELLY_TEST_SSH");
@@ -276,9 +377,10 @@ mod tests {
             host: host.clone(),
             port,
             user: std::env::var("SHELLY_TEST_USER").expect("SHELLY_TEST_USER"),
-            password: password.to_string(),
+            auth: Auth::Password(password.to_string()),
             fingerprint,
-            with_zfs: false
+            with_zfs: false,
+            vps: None
         };
         let password = std::env::var("SHELLY_TEST_PASSWORD").expect("SHELLY_TEST_PASSWORD");
         let progress = |payload: Value| println!("progress {payload}");

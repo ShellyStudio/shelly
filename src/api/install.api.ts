@@ -4,9 +4,18 @@ import { subscribe } from "@/api/tauri.api";
 export interface InstallTarget {
 	host: string;
 	user: string;
-	password: string;
+	password: string | null;
+	keyPath: string | null;
+	passphrase: string | null;
 	fingerprint: string | null;
 	withZfs: boolean;
+	tailscaleKey: string | null;
+	isKeysOnly: boolean;
+}
+
+export interface SshKey {
+	path: string;
+	publicKey: string | null;
 }
 
 export interface Installed {
@@ -34,6 +43,9 @@ export interface InstallProgress {
 
 export const installApi = {
 	run: (target: InstallTarget) => call<Installed>("install_server", { ...target }),
+	findKey: () => call<SshKey | null>("install_find_key"),
+	pickKey: (title: string) => call<SshKey | null>("install_pick_key", { title }),
+	createKey: () => call<SshKey>("install_create_key"),
 	localState: () => call<LocalServerState>("local_server_state"),
 	runLocal: () => call<Installed>("local_server_install"),
 	enableWsl: () => call<"ready" | "restart">("local_server_enable_wsl"),

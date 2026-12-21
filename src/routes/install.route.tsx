@@ -5,12 +5,16 @@ import routesStyles from "./routes.module.scss";
 import { IS_MAC } from "@/constants/shortcut.constant";
 import { CheckIcon, CloseIcon } from "@/assets/icons/custom";
 import { ApiError, toApiError } from "@/api/http.api";
-import { installApi, Installed } from "@/api/install.api";
+import { installApi, Installed, SshKey } from "@/api/install.api";
 import { AuthLayout } from "@/layout/auth.layout";
-import { ButtonWidget, InputFloatingWidget, LoaderSpinnerWidget, NoticeWidget, RevealWidget, SecretFieldWidget, StyledTextWidget, ToggleSwitchWidget } from "@/widget";
+import { ButtonWidget, InputFloatingWidget, LoaderSpinnerWidget, NoticeWidget, RevealWidget, SecretFieldWidget, SegmentedControlWidget, StyledTextWidget, ToggleSwitchWidget } from "@/widget";
 import { errorMessage } from "@/utils/api-error.util";
 
-const STEPS = ["download", "upload", "start", "system", "zfs", "docker", "gpu", "node", "settings", "core", "database", "service"];
+const STEPS = ["download", "upload", "start", "system", "tailscale", "zfs", "docker", "gpu", "node", "settings", "core", "database", "service", "firewall"];
+const PASSPHRASE_CODES = new Set(["key-passphrase", "key-passphrase-wrong"]);
+
+type Where = "home" | "vps";
+type SignIn = "key" | "password";
 const LOCAL_STEPS = ["check", "distro", "download", "upload", "start", "system", "docker", "gpu", "node", "settings", "core", "database", "service"];
 
 type Phase = "form" | "confirm" | "running" | "failed";
@@ -20,6 +24,14 @@ export const InstallRoute: React.FC<{ onInstalled: (installed: Installed) => voi
 	const [host, setHost] = useState("");
 	const [user, setUser] = useState("");
 	const [password, setPassword] = useState("");
+	const [where, setWhere] = useState<Where>("home");
+	const [signIn, setSignIn] = useState<SignIn>("password");
+	const [key, setKey] = useState<SshKey | null>(null);
+	const [passphrase, setPassphrase] = useState("");
+	const [isAskingPassphrase, setIsAskingPassphrase] = useState(false);
+	const [isCreatingKey, setIsCreatingKey] = useState(false);
+	const [tailscaleKey, setTailscaleKey] = useState("");
+	const [isKeysOnly, setIsKeysOnly] = useState(true);
 	const [withZfs, setWithZfs] = useState(true);
 	const [phase, setPhase] = useState<Phase>("form");
 	const [fingerprint, setFingerprint] = useState<string | null>(null);
@@ -31,11 +43,41 @@ export const InstallRoute: React.FC<{ onInstalled: (installed: Installed) => voi
 	const [wsl, setWsl] = useState<"unknown" | "ready" | "missing" | "restart">("unknown");
 	const [isEnabling, setIsEnabling] = useState(false);
 	const hostRef = useRef<HTMLInputElement>(null);
-	const isReady = !!host.trim() && !!user.trim() && !!password;
+	const isVps = where === "vps";
+	const isKey = signIn === "key";
+	const isReady = !!host.trim() && !!user.trim() && (isKey ? !!key && (!isAskingPassphrase || !!passphrase) : !!password) && (!isVps || !!tailscaleKey.trim());
+
+	const chooseWhere = (value: Where) => {
+		setError(null);
+		setWhere(value);
+		setSignIn(value === "vps" ? "key" : "password");
+		if (value === "vps" && !user.trim()) setUser("root");
+	}
+
+	const useKey = (picked: SshKey | null) => {
+		if (!picked) return;
+		setError(null);
+		setKey(picked);
+		setPassphrase("");
+		setIsAskingPassphrase(false);
+	}
+
+	const createKey = async () => {
+		setIsCreatingKey(true);
+		setError(null);
+		try {
+			useKey(await installApi.createKey());
+		} catch (caught) {
+			setError(errorMessage(caught));
+		} finally {
+			setIsCreatingKey(false);
+		}
+	}
 
 	useEffect(() => {
 		if (!isLocal) {
 			hostRef.current?.focus();
+			void installApi.findKey().then(found => setKey(current => current ?? found), () => undefined);
 			return;
 		}
 		void installApi.localState().then(state => {
@@ -72,7 +114,17 @@ export const InstallRoute: React.FC<{ onInstalled: (installed: Installed) => voi
 		setLine("");
 		setPhase("running");
 		try {
-			onInstalled(await (isLocal ? installApi.runLocal() : installApi.run({ host: host.trim(), user: user.trim(), password, fingerprint: confirmed, withZfs })));
+			onInstalled(await (isLocal ? installApi.runLocal() : installApi.run({
+				host: host.trim(),
+				user: user.trim(),
+				password: isKey ? null : password,
+				keyPath: isKey ? key?.path ?? null : null,
+				passphrase: isKey && passphrase ? passphrase : null,
+				fingerprint: confirmed,
+				withZfs: !isVps && withZfs,
+				tailscaleKey: isVps ? tailscaleKey.trim() : null,
+				isKeysOnly: isVps && isKey && isKeysOnly
+			})));
 		} catch (caught) {
 			const problem = toApiError(caught);
 			const seen = typeof problem.details.fingerprint === "string" ? problem.details.fingerprint : null;
@@ -83,6 +135,7 @@ export const InstallRoute: React.FC<{ onInstalled: (installed: Installed) => voi
 				return;
 			}
 			if (problem.code === "wsl-missing") setWsl("missing");
+			if (PASSPHRASE_CODES.has(problem.code)) setIsAskingPassphrase(true);
 			if (problem.code === "install-failed") {
 				setFailure(problem);
 				setPhase("failed");
@@ -103,7 +156,7 @@ export const InstallRoute: React.FC<{ onInstalled: (installed: Installed) => voi
 		<AuthLayout
 			screen="install"
 			title={t(isLocal ? "install.local.title" : "install.title")}
-			subtitle={t(isLocal ? (IS_MAC ? "install.local.subtitle-mac" : "install.local.subtitle") : "install.subtitle")}
+			subtitle={t(isLocal ? (IS_MAC ? "install.local.subtitle-mac" : "install.local.subtitle") : isVps ? "install.subtitle-vps" : "install.subtitle")}
 		>
 			<div className={routesStyles.form}>
 				<RevealWidget isOpen={phase === "form" && isLocal}>
@@ -162,12 +215,18 @@ export const InstallRoute: React.FC<{ onInstalled: (installed: Installed) => voi
 							if (isReady) void start(fingerprint);
 						}}
 					>
+						<SegmentedControlWidget
+							label={t("install.where.label")}
+							options={[{ value: "home", label: t("install.where.home") }, { value: "vps", label: t("install.where.vps") }]}
+							value={where}
+							onChange={chooseWhere}
+						/>
 						<div className={routesStyles.field}>
 							<InputFloatingWidget
 								ref={hostRef}
 								type="text"
 								name="install-host"
-								placeholder={t("install.host")}
+								placeholder={t(isVps ? "install.host-vps" : "install.host")}
 								maxLength={253}
 								value={host}
 								onChange={event => {
@@ -181,7 +240,7 @@ export const InstallRoute: React.FC<{ onInstalled: (installed: Installed) => voi
 								weight="w400"
 								className={routesStyles.hint}
 							>
-								{t("install.host-hint")}
+								{t(isVps ? "install.host-hint-vps" : "install.host-hint")}
 							</StyledTextWidget>
 						</div>
 						<InputFloatingWidget
@@ -196,46 +255,183 @@ export const InstallRoute: React.FC<{ onInstalled: (installed: Installed) => voi
 								setUser(event.target.value);
 							}}
 						/>
-						<div className={routesStyles.field}>
-							<SecretFieldWidget
-								name="install-password"
-								placeholder={t("install.password")}
-								autoComplete="off"
-								value={password}
-								onChange={event => {
-									setError(null);
-									setPassword(event.target.value);
-								}}
-							/>
-							<StyledTextWidget
-								size="s12"
-								weight="w400"
-								className={routesStyles.hint}
-							>
-								{t("install.password-hint")}
-							</StyledTextWidget>
-						</div>
-						<div className={routesStyles.server}>
-							<span className={routesStyles.found__body}>
-								<StyledTextWidget
-									size="s14"
-									weight="w500"
-								>
-									{t("install.zfs")}
-								</StyledTextWidget>
+						<SegmentedControlWidget
+							label={t("install.sign-in.label")}
+							size="small"
+							options={[{ value: "key", label: t("install.sign-in.key") }, { value: "password", label: t("install.sign-in.password") }]}
+							value={signIn}
+							onChange={value => {
+								setError(null);
+								setSignIn(value);
+							}}
+						/>
+						<RevealWidget isOpen={isKey}>
+							<div className={routesStyles.form}>
+								<div className={routesStyles.field}>
+									<div className={routesStyles.server}>
+										<span className={routesStyles.found__body}>
+											<StyledTextWidget
+												size="s14"
+												weight="w500"
+											>
+												{t("install.key.title")}
+											</StyledTextWidget>
+											<StyledTextWidget
+												size="s12"
+												weight="w400"
+												className={clsx(
+													routesStyles.muted,
+													routesStyles.path
+												)}
+											>
+												{key?.path ?? t("install.key.none")}
+											</StyledTextWidget>
+										</span>
+										<ButtonWidget
+											variant="secondary"
+											borderRadius="12px"
+											text={t("install.key.pick")}
+											onClick={() => void installApi.pickKey(t("install.key.pick-title")).then(useKey, caught => setError(errorMessage(caught)))}
+										/>
+									</div>
+									<StyledTextWidget
+										size="s12"
+										weight="w400"
+										className={routesStyles.hint}
+									>
+										{t("install.key.hint")}
+									</StyledTextWidget>
+								</div>
+								<RevealWidget isOpen={!key}>
+									<ButtonWidget
+										variant="secondary"
+										borderRadius="12px"
+										text={t("install.key.create")}
+										isLoading={isCreatingKey}
+										onClick={() => void createKey()}
+									/>
+								</RevealWidget>
+								<RevealWidget isOpen={!!key?.publicKey && isVps}>
+									<div className={routesStyles.field}>
+										<div
+											data-selectable
+											className={routesStyles.fingerprint}
+										>
+											{key?.publicKey}
+										</div>
+										<StyledTextWidget
+											size="s12"
+											weight="w400"
+											className={routesStyles.hint}
+										>
+											{t("install.key.public-hint")}
+										</StyledTextWidget>
+									</div>
+								</RevealWidget>
+								<RevealWidget isOpen={isAskingPassphrase}>
+									<SecretFieldWidget
+										name="install-passphrase"
+										placeholder={t("install.key.passphrase")}
+										autoComplete="off"
+										value={passphrase}
+										onChange={event => {
+											setError(null);
+											setPassphrase(event.target.value);
+										}}
+									/>
+								</RevealWidget>
+							</div>
+						</RevealWidget>
+						<RevealWidget isOpen={!isKey}>
+							<div className={routesStyles.field}>
+								<SecretFieldWidget
+									name="install-password"
+									placeholder={t("install.password")}
+									autoComplete="off"
+									value={password}
+									onChange={event => {
+										setError(null);
+										setPassword(event.target.value);
+									}}
+								/>
 								<StyledTextWidget
 									size="s12"
 									weight="w400"
-									className={routesStyles.muted}
+									className={routesStyles.hint}
 								>
-									{t("install.zfs-hint")}
+									{t("install.password-hint")}
 								</StyledTextWidget>
-							</span>
-							<ToggleSwitchWidget
-								isChecked={withZfs}
-								onChange={setWithZfs}
-							/>
-						</div>
+							</div>
+						</RevealWidget>
+						<RevealWidget isOpen={isVps}>
+							<div className={routesStyles.form}>
+								<div className={routesStyles.field}>
+									<SecretFieldWidget
+										name="install-tailscale"
+										placeholder={t("install.tailscale.key")}
+										autoComplete="off"
+										value={tailscaleKey}
+										onChange={event => {
+											setError(null);
+											setTailscaleKey(event.target.value);
+										}}
+									/>
+									<StyledTextWidget
+										size="s12"
+										weight="w400"
+										className={routesStyles.hint}
+									>
+										{t("install.tailscale.hint")}
+									</StyledTextWidget>
+								</div>
+								<RevealWidget isOpen={isKey}>
+									<div className={routesStyles.server}>
+										<span className={routesStyles.found__body}>
+											<StyledTextWidget
+												size="s14"
+												weight="w500"
+											>
+												{t("install.keys-only")}
+											</StyledTextWidget>
+											<StyledTextWidget
+												size="s12"
+												weight="w400"
+												className={routesStyles.muted}
+											>
+												{t("install.keys-only-hint")}
+											</StyledTextWidget>
+										</span>
+										<ToggleSwitchWidget
+											isChecked={isKeysOnly}
+											onChange={setIsKeysOnly}
+										/>
+									</div>
+								</RevealWidget>
+							</div>
+						</RevealWidget>
+						<RevealWidget isOpen={!isVps}>
+							<div className={routesStyles.server}>
+								<span className={routesStyles.found__body}>
+									<StyledTextWidget
+										size="s14"
+										weight="w500"
+									>
+										{t("install.zfs")}
+									</StyledTextWidget>
+									<StyledTextWidget
+										size="s12"
+										weight="w400"
+										className={routesStyles.muted}
+									>
+										{t("install.zfs-hint")}
+									</StyledTextWidget>
+								</span>
+								<ToggleSwitchWidget
+									isChecked={withZfs}
+									onChange={setWithZfs}
+								/>
+							</div>
+						</RevealWidget>
 						<RevealWidget isOpen={!!error}>
 							<NoticeWidget>{error}</NoticeWidget>
 						</RevealWidget>
@@ -387,7 +583,7 @@ export const InstallRoute: React.FC<{ onInstalled: (installed: Installed) => voi
 								weight="w400"
 								className={routesStyles.muted}
 							>
-								{t(isLocal ? "install.local.running-hint" : "install.running-hint")}
+								{t(isLocal ? "install.local.running-hint" : isVps ? "install.running-hint-vps" : "install.running-hint")}
 							</StyledTextWidget>
 						</RevealWidget>
 						<RevealWidget isOpen={phase === "failed" && !!failure}>

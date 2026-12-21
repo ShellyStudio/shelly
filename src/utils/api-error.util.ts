@@ -11,7 +11,7 @@ const KNOWN = new Set([
 	"not-a-backup", "wrong-backup-password", "backup-damaged", "backup-newer", "backup-busy", "backup-interrupted", "server-not-empty", "backup-not-scheduled",
 	"remote-no-bucket", "remote-wrong-region", "remote-unreachable", "git-failed", "git-nothing-to-commit", "git-dirty", "git-conflict", "git-no-remote", "git-rejected", "github-not-connected", "github-unavailable", "repository-private", "repository-missing", "not-a-project", "terminal-busy", "no-pool", "quota-below-used",
 	"device-offline", "device-refused", "device-not-found", "gpu-not-found", "gpu-model-failed", "gpu-model-too-big", "gpu-no-space", "gpu-no-model", "gpu-llm-failed", "gpu-bad-request",
-	"ssh-unreachable", "ssh-denied", "ssh-lost", "sudo-denied", "no-sudo", "install-failed", "core-download", "no-core-release", "installing", "wsl-missing", "local-unsupported", "local-missing", "local-start-failed", "local-remove-failed", "wsl-denied", "wsl-enable-failed", "local-memory-invalid", "agent-config",
+	"ssh-unreachable", "ssh-denied", "ssh-key-denied", "key-passphrase", "key-passphrase-wrong", "key-missing", "key-unreadable", "key-create-failed", "tailscale-key-invalid", "tailscale-unreachable", "ssh-lost", "sudo-denied", "no-sudo", "install-failed", "core-download", "no-core-release", "installing", "wsl-missing", "local-unsupported", "local-missing", "local-start-failed", "local-remove-failed", "wsl-denied", "wsl-enable-failed", "local-memory-invalid", "agent-config",
 	"update-unsupported", "update-unavailable", "update-busy", "update-signature", "update-failed"
 ]);
 

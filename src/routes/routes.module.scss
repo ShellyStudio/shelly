@@ -279,6 +279,10 @@
 	min-width: 0;
 }
 
+.path {
+	overflow-wrap: anywhere;
+}
+
 .fingerprint {
 	padding: var(--spacing-medium);
 	font-family: var(--font-family-code);

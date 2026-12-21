@@ -181,7 +181,7 @@ async fn install_inner(app: &AppHandle, progress: &(dyn Fn(Value) + Sync)) -> Re
         }).join().unwrap_or_else(|_| Err(installer::error("install-failed", json!({}))))
     })?;
     match (status, lines.done.clone()) {
-        (true, Some((port, setup_key))) => {
+        (true, Some((port, setup_key, _))) => {
             remember(app, true);
             Ok(Installed { address: format!("http://localhost:{port}"), setup_key })
         }

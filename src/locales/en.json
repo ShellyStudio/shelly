@@ -2343,6 +2343,14 @@
 		"gpu-not-found": "The server has no such graphics card.",
 		"ssh-unreachable": "Could not connect over SSH. Check the address and that SSH is on (sudo apt install openssh-server).",
 		"ssh-denied": "Wrong user or password, or password sign-in is off on this computer.",
+		"ssh-key-denied": "The server did not accept the key. Check the user and that the public key is on the server.",
+		"key-passphrase": "The key is protected with a passphrase — enter it.",
+		"key-passphrase-wrong": "The key passphrase is wrong.",
+		"key-missing": "The key file was not found.",
+		"key-unreadable": "This is not a private SSH key, or its format is not supported.",
+		"key-create-failed": "Could not create a key: ssh-keygen is missing on this computer.",
+		"tailscale-key-invalid": "A Tailscale key starts with tskey-.",
+		"tailscale-unreachable": "The server is installed but does not answer through Tailscale. Turn on Tailscale on this computer and join the same network.",
 		"ssh-lost": "The connection to the computer dropped during the install. Run it again, it continues where it stopped.",
 		"sudo-denied": "This user has no administrator rights (sudo) or the password did not fit.",
 		"no-sudo": "There is no sudo on the computer. Sign in as root or install sudo.",
@@ -2409,6 +2417,7 @@
 		"joining": "Connecting…",
 		"now": "Current",
 		"saved": "Your servers",
+		"via-tailscale": "{{host}} · via Tailscale",
 		"signed-in": "Signed in",
 		"needs-sign-in": "Sign-in needed",
 		"remove": "Remove {{server}}",
@@ -2422,11 +2431,40 @@
 	"install": {
 		"title": "Install Shelly",
 		"subtitle": "On a computer in your home network with Ubuntu or Debian. The app connects to it over SSH and sets everything up.",
+		"subtitle-vps": "On a rented server with Ubuntu or Debian. The app connects to it over SSH, sets everything up and closes the ports.",
+		"where": {
+			"label": "Where the server is",
+			"home": "Home computer",
+			"vps": "Cloud VPS"
+		},
 		"host": "Computer address",
+		"host-vps": "Server address",
 		"host-hint": "For example 192.168.1.30 or mini-pc.local. The SSH port if it is not 22: 192.168.1.30:2222",
+		"host-hint-vps": "The public IP from the hosting panel. The SSH port if it is not 22: 203.0.113.24:2222",
 		"user": "User",
+		"sign-in": {
+			"label": "SSH sign-in",
+			"key": "SSH key",
+			"password": "Password"
+		},
+		"key": {
+			"title": "Key",
+			"none": "No key found",
+			"pick": "Choose file",
+			"pick-title": "Private SSH key",
+			"hint": "The app reads the key only for the install and sends it nowhere.",
+			"create": "Create a key",
+			"public-hint": "The public part of the key. Paste it into the hosting panel when you create the server, or into ~/.ssh/authorized_keys on the server.",
+			"passphrase": "Key passphrase"
+		},
 		"password": "Password",
 		"password-hint": "This user's password on that computer. It is needed once for the install and the app does not keep it.",
+		"tailscale": {
+			"key": "Tailscale key",
+			"hint": "A one-time auth key: login.tailscale.com → Settings → Keys → Generate auth key. The server joins your Tailscale network; Tailscale must be on on this computer too."
+		},
+		"keys-only": "Turn off SSH password sign-in",
+		"keys-only-hint": "Bots try passwords on every open SSH. It turns off only if the server already has your key.",
 		"zfs": "Install ZFS",
 		"zfs-hint": "For mirrored disks and restore points. Takes longer on Debian.",
 		"submit": "Install",
@@ -2437,6 +2475,7 @@
 		"trust": "This is my computer",
 		"cancel": "Cancel",
 		"running-hint": "It usually takes 5–15 minutes: Docker, Node.js and the database are downloaded. Keep the app open.",
+		"running-hint-vps": "It usually takes 5–15 minutes: Docker, Node.js, Tailscale and the database are installed, then the ports are closed. Keep the app open.",
 		"failed": "The install failed. The last lines of the output are below.",
 		"failed-with": "The install failed: {{message}}",
 		"retry": "Try again",
@@ -2449,6 +2488,7 @@
 			"upload": "Copying Shelly to the computer",
 			"start": "Checking the system and rights",
 			"system": "System packages",
+			"tailscale": "Tailscale",
 			"zfs": "ZFS",
 			"docker": "Docker",
 			"gpu": "NVIDIA card for containers",
@@ -2456,7 +2496,8 @@
 			"settings": "Server settings",
 			"core": "Building the core",
 			"database": "Database and Redis",
-			"service": "Starting the service"
+			"service": "Starting the service",
+			"firewall": "Closing ports"
 		},
 		"local": {
 			"title": "Server on this computer",

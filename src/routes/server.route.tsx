@@ -13,7 +13,7 @@ import { InstallRoute } from "@/routes/install.route";
 import { AuthLayout } from "@/layout/auth.layout";
 import { ButtonIconWidget, ButtonWidget, InputFloatingWidget, NoticeWidget, RevealWidget, StyledTextWidget, SwapWidget } from "@/widget";
 import { errorMessage } from "@/utils/api-error.util";
-import { serverHost } from "@/utils/server/server-host.util";
+import { isTailscaleAddress, serverHost } from "@/utils/server/server-host.util";
 
 export const ServerRoute: React.FC<{
 	onConnected: (address: string) => void;
@@ -96,7 +96,7 @@ export const ServerRoute: React.FC<{
 		} catch (caught) {
 			setIsInstalling(false);
 			setAddress(result.address.replace(/^https?:\/\//, ""));
-			setError(errorMessage(caught));
+			setError(isTailscaleAddress(result.address) ? t("errors.tailscale-unreachable") : errorMessage(caught));
 		}
 	}
 
@@ -164,7 +164,7 @@ export const ServerRoute: React.FC<{
 													weight="w400"
 													className={routesStyles.muted}
 												>
-													{serverHost(item.address)}
+													{isTailscaleAddress(item.address) ? t("server.via-tailscale", { host: serverHost(item.address) }) : serverHost(item.address)}
 												</StyledTextWidget>
 											</span>
 											<StyledTextWidget
