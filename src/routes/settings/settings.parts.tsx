@@ -31,7 +31,7 @@ import { githubApi } from "@/api/github.api";
 import { GithubAccount, GithubLogin } from "@/interfaces/github.interface";
 import { AiConnection, AiConnectionKind, AiProvider } from "@/interfaces/ai.interface";
 import { BackupCopy, BackupEvery, BackupState } from "@/interfaces/backup.interface";
-import { NotificationKey, Session, Settings as SettingsData, SettingsSection } from "@/interfaces/settings.interface";
+import { NotificationKey, Session, Settings as SettingsData, SettingsSection, TunnelRights } from "@/interfaces/settings.interface";
 import {
 	AutoHeightWidget, BadgeKind, BadgeWidget, ButtonWidget, CardWidget, CrossfadeWidget, InputFloatingWidget, InputSimpleWidget, LoaderSpinnerWidget, NoticeWidget, PopupWidget, RevealWidget, SecretFieldWidget, SegmentedControlWidget,
 	SkeletonHeadingWidget, SkeletonLineWidget, SkeletonRevealWidget, SkeletonRowsWidget, SkeletonWidget, StyledTextWidget, SwapWidget, TagWidget, ToggleSwitchWidget
@@ -295,7 +295,8 @@ const Sessions: React.FC<{ sessions: Session[]; busy: string | null; onEnd: (ses
 
 Sessions.displayName = "Settings.Sessions";
 
-const GUIDE_STEPS = ["page", "scratch", "tunnel", "account", "resources", "create", "domains"] as const;
+const GUIDE_STEPS = ["page", "scratch", "tunnel", "account", "workers", "resources", "create", "domains"] as const;
+const TUNNEL_RIGHTS = ["tunnel", "workers", "routes"] as const;
 
 const Server: React.FC<{
 	server: SettingsData["server"];
@@ -318,6 +319,26 @@ const Server: React.FC<{
 	const [isConnecting, setIsConnecting] = useState(false);
 	const [tunnelError, setTunnelError] = useState<string | null>(null);
 	const [isGuideOpen, setIsGuideOpen] = useState(false);
+	const [rights, setRights] = useState<TunnelRights | null>(null);
+	const [isCheckingRights, setIsCheckingRights] = useState(false);
+	const [rightsError, setRightsError] = useState<string | null>(null);
+
+	const checkRights = async () => {
+		setIsCheckingRights(true);
+		setRightsError(null);
+		try {
+			setRights(await settingsApi.tunnelRights());
+		} catch (caught) {
+			setRightsError(errorMessage(caught));
+		} finally {
+			setIsCheckingRights(false);
+		}
+	}
+
+	useEffect(() => {
+		if (tunnel) void checkRights();
+		else setRights(null);
+	}, [tunnel?.account]);
 
 	const rename = async () => {
 		setIsRenaming(true);
@@ -515,21 +536,69 @@ const Server: React.FC<{
 			>
 				<CrossfadeWidget swapKey={tunnel ? "on" : "off"}>
 					{tunnel ? (
-						<Row
-							title={tunnel.account}
-							text={t("settings.tunnel.text")}
-						>
-							<ButtonWidget
-								variant="secondary"
-								size="small"
-								borderRadius="12px"
-								text={t("settings.tunnel.disconnect")}
-								onClick={() => {
-									onTunnel(null);
-									void settingsApi.disconnectTunnel().catch(() => undefined);
-								}}
-							/>
-						</Row>
+						<div className={settingsStyles.stack}>
+							<div className={settingsStyles.rows}>
+								<Row
+									title={tunnel.account}
+									text={t("settings.tunnel.text")}
+								>
+									<ButtonWidget
+										variant="secondary"
+										size="small"
+										borderRadius="12px"
+										text={t("settings.tunnel.check")}
+										isLoading={isCheckingRights}
+										onClick={() => void checkRights()}
+									/>
+									<ButtonWidget
+										variant="secondary"
+										size="small"
+										borderRadius="12px"
+										text={t("settings.tunnel.disconnect")}
+										onClick={() => {
+											onTunnel(null);
+											void settingsApi.disconnectTunnel().catch(() => undefined);
+										}}
+									/>
+								</Row>
+								{TUNNEL_RIGHTS.map(right => {
+									const isGranted = right === "tunnel" ? true : rights?.[right] ?? null;
+									return (
+										<Row
+											key={right}
+											title={t(`settings.tunnel.rights.${right}.title`)}
+											text={t(`settings.tunnel.rights.${right}.text`)}
+										>
+											<TagWidget
+												tone={isGranted === null ? "neutral" : isGranted ? "success" : "warning"}
+												hasDot
+											>
+												{t(isGranted === null ? "settings.tunnel.rights.unknown" : isGranted ? "settings.tunnel.rights.granted" : "settings.tunnel.rights.missing")}
+											</TagWidget>
+										</Row>
+									);
+								})}
+							</div>
+							<RevealWidget isOpen={!!rightsError}>
+								<NoticeWidget>{rightsError}</NoticeWidget>
+							</RevealWidget>
+							<RevealWidget isOpen={!!rights && (!rights.workers || !rights.routes)}>
+								<NoticeWidget
+									tone="neutral"
+									action={(
+										<ButtonWidget
+											variant="secondary"
+											size="small"
+											borderRadius="12px"
+											text={t("settings.tunnel.guide.open-rights")}
+											onClick={() => setIsGuideOpen(true)}
+										/>
+									)}
+								>
+									{t("settings.tunnel.rights.hint")}
+								</NoticeWidget>
+							</RevealWidget>
+						</div>
 					) : (
 						<form
 							className={settingsStyles.form}

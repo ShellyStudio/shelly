@@ -71,6 +71,22 @@ export interface ProjectDomain {
 	addedAt: number;
 }
 
+export interface ProjectEdgeProblem {
+	code: string;
+	file?: string;
+	domain?: string;
+	text?: string;
+}
+
+export interface ProjectEdge {
+	state: "deploying" | "live" | "error";
+	version: string | null;
+	files: number;
+	bytes: number;
+	deployedAt: number | null;
+	problem: ProjectEdgeProblem | null;
+}
+
 export type LogLevel = "info" | "warning" | "error";
 
 export interface ProjectLog {
@@ -135,6 +151,7 @@ export interface Project {
 	iconPath: string | null;
 	endpoints: ProjectEndpoint[];
 	domains: ProjectDomain[];
+	edge: ProjectEdge | null;
 	logs: ProjectLog[];
 	permissions: ProjectPermission[];
 	site: { isPublic: boolean; areFilesOpen: boolean; addresses: string[] }

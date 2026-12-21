@@ -189,12 +189,13 @@ Api.displayName = "Projects.Api";
 
 export const Domains: React.FC<{
 	domains: ProjectDomain[];
+	isEdge: boolean;
 	canAdd: boolean;
 	removing: string | null;
 	onAdd: () => void;
 	onRecord: (domain: ProjectDomain) => void;
 	onRemove: (domain: ProjectDomain) => void;
-}> = ({ domains, canAdd, removing, onAdd, onRecord, onRemove }) => {
+}> = ({ domains, isEdge, canAdd, removing, onAdd, onRecord, onRemove }) => {
 	const { t, i18n } = useTranslation();
 	const add = (
 		<ButtonWidget
@@ -235,6 +236,7 @@ export const Domains: React.FC<{
 									text={t("projects.domains.added", { time: formatRelative(domain.addedAt, i18n.language) })}
 									side={(
 										<>
+											<TagWidget tone="neutral">{t(isEdge ? "projects.domains.via-edge" : "projects.domains.via-tunnel")}</TagWidget>
 											<TagWidget
 												tone={domain.state === "active" ? "success" : "warning"}
 												hasDot

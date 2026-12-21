@@ -844,6 +844,8 @@
 			},
 			"added": "connected {{time}}",
 			"remove": "Disconnect",
+			"via-edge": "via Cloudflare edge",
+			"via-tunnel": "via tunnel",
 			"empty": "No domains — the project's public site opens only in the home network.",
 			"note": "A domain goes through Cloudflare Tunnel: the server keeps the outgoing connection itself, no ports on the router. A domain is connected with one CNAME record in its DNS; it opens the project's public site at the domain's root.",
 			"form": {
@@ -868,6 +870,28 @@
 					"pending": "the record is not visible yet — DNS takes up to a few minutes to update"
 				}
 			}
+		},
+		"edge": {
+			"title": "Interface from Cloudflare",
+			"states": {
+				"off": "off",
+				"deploying": "deploying",
+				"live": "live",
+				"error": "error"
+			},
+			"switch": "Serve the interface from the nearest Cloudflare location",
+			"text": "Pages, scripts and pictures of the site load from Cloudflare and spare the server. API calls, sockets and media still go to the server.",
+			"deploying": "Deploying to Cloudflare",
+			"deploying-text": "Shelly uploads the changed files and routes the domains — usually under a minute.",
+			"version": "Version {{version}}",
+			"details": "{{files}} files · {{size}} · deployed {{time}}",
+			"open": "Open site",
+			"redeploy": "Deploy again",
+			"retry": "Try again",
+			"rights": "Token rights",
+			"needs-site": "Turn on the public site on the Interface tab first.",
+			"needs-domain": "Connect a domain above first — the interface is served on it.",
+			"note": "Every project deploy updates the interface on Cloudflare by itself. When the server is off, the page still opens but has no data."
 		},
 		"logs": {
 			"title": "Logs",
@@ -2071,11 +2095,31 @@
 			"off": "not connected",
 			"text": "Project domains go out through the tunnel. No ports on the router.",
 			"disconnect": "Disconnect",
+			"check": "Check token",
+			"rights": {
+				"tunnel": {
+					"title": "Cloudflare Tunnel → Edit",
+					"text": "Project domains"
+				},
+				"workers": {
+					"title": "Workers Scripts → Edit",
+					"text": "Interface from Cloudflare · optional"
+				},
+				"routes": {
+					"title": "Workers Routes → Edit, Zone → Read",
+					"text": "Interface from Cloudflare · optional"
+				},
+				"unknown": "checking",
+				"granted": "granted",
+				"missing": "missing",
+				"hint": "Without these rights everything works as before, only project interfaces cannot be served from Cloudflare. Add them to the same token — no need to replace it in Shelly."
+			},
 			"hint": "The tunnel opens project sites from the internet on your domains — no ports on the router. It needs a Cloudflare API token; see how to get one below.",
 			"token": "Cloudflare API token",
 			"connect": "Connect",
 			"guide": {
 				"open": "How to get a token",
+				"open-rights": "How to add the rights",
 				"title": "How to connect Cloudflare Tunnel",
 				"subtitle": "You need a free Cloudflare account and a domain added to it.",
 				"cloudflare": "Open Cloudflare",
@@ -2097,6 +2141,10 @@
 					"account": {
 						"title": "Add Account Settings → Read",
 						"text": "Read only: Shelly uses it to find the account to create the tunnel in."
+					},
+					"workers": {
+						"title": "Optional: rights for the interface from Cloudflare",
+						"text": "To serve project sites from Cloudflare, add Account → Workers Scripts → Edit, Zone → Workers Routes → Edit and Zone → Zone → Read, and pick your domain's zone in Zone Resources. You can also do it later: Edit on this same token, then Check token in Shelly."
 					},
 					"resources": {
 						"title": "Choose your account",
@@ -2256,6 +2304,14 @@
 		"already-exists": "A project with this id already exists.",
 		"tunnel-unavailable": "Cloudflare did not answer. Check the internet connection and try again.",
 		"tunnel-off": "Connect Cloudflare Tunnel in Settings first.",
+		"edge-rights": "The Cloudflare token lacks the rights for the interface: it needs Workers Scripts → Edit, Workers Routes → Edit and Zone → Read.",
+		"edge-zone": "The token has no access to the zone of {{domain}}. Add it to the token's Zone Resources.",
+		"edge-no-site": "Turn on the project's public site first.",
+		"edge-no-domain": "Connect a domain to the project first.",
+		"edge-no-page": "The project has no built ui/index.html — deploy the project.",
+		"edge-file-too-big": "{{file}} is over 25 MB — Cloudflare does not keep such files. Put it in a volume and serve it as media.",
+		"edge-too-many-files": "The interface has over 20,000 files — Cloudflare does not take that many.",
+		"edge-failed": "Cloudflare did not take the deploy: {{text}}",
 		"jobs-not-allowed": "The project is not allowed to run tasks. Allow it on the Permissions tab.",
 		"remote-no-bucket": "There is no such bucket. Check the name and the region.",
 		"remote-wrong-region": "The bucket is in another region.",

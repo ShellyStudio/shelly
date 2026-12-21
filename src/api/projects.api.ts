@@ -2,10 +2,10 @@ import { request } from "@/api/http.api";
 import { previewOr } from "@/api/mock.api";
 import { command } from "@/api/tauri.api";
 import { ProjectFlows, ProjectMapView, ProjectModules } from "@/interfaces/project-map.interface";
-import { Project, ProjectDeploy, ProjectDomain, ProjectFileChange, ProjectLanguage, ProjectLimits, Projects, ProjectTemplate, ProjectUi, SettingValues } from "@/interfaces/projects.interface";
+import { Project, ProjectDeploy, ProjectDomain, ProjectEdge, ProjectFileChange, ProjectLanguage, ProjectLimits, Projects, ProjectTemplate, ProjectUi, SettingValues } from "@/interfaces/projects.interface";
 import { projectFlowsMock } from "@/mock/project-flows.mock";
 import { projectMapMock, projectMapPreviewMock, projectModulesMock } from "@/mock/project-map.mock";
-import { deployMock, domainCheckMock, domainMock, projectMock, projectsMock } from "@/mock/projects.mock";
+import { deployMock, domainCheckMock, domainMock, edgeMock, projectMock, projectsMock } from "@/mock/projects.mock";
 
 const at = (id: string): string => `/projects/${encodeURIComponent(id)}`;
 
@@ -66,6 +66,12 @@ export const projectsApi = {
 	addDomain: (id: string, name: string): Promise<ProjectDomain> => previewOr(() => request<ProjectDomain>("POST", `${at(id)}/domains`, { name }), () => domainMock(name), 1000),
 	checkDomain: (id: string, name: string): Promise<ProjectDomain["state"]> => previewOr(
 		() => request<{ state: ProjectDomain["state"] }>("POST", `${at(id)}/domains/check`, { name }).then(result => result.state), () => domainCheckMock(name), 1200
+	),
+	setEdge: (id: string, isOn: boolean): Promise<ProjectEdge | null> => previewOr(
+		() => request<{ edge: ProjectEdge | null }>("POST", `${at(id)}/edge`, { isOn }).then(result => result.edge), () => edgeMock(isOn), 1500
+	),
+	redeployEdge: (id: string): Promise<ProjectEdge> => previewOr(
+		() => request<{ edge: ProjectEdge }>("POST", `${at(id)}/edge/deploy`).then(result => result.edge), () => edgeMock(true) as ProjectEdge, 1500
 	),
 	removeDomain: (id: string, name: string): Promise<void> => previewOr(() => request<void>("DELETE", `${at(id)}/domains/${encodeURIComponent(name)}`), () => undefined, 700),
 	openPage: (id: string): Promise<string | null> => command<string>("project_page_open", { project: id }).catch(() => null),

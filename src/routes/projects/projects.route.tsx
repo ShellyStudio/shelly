@@ -425,6 +425,7 @@ export const ProjectsRoute: React.FC = () => {
 									{tab === "domains" && (
 										<Projects.Domains
 											domains={project.domains}
+											isEdge={project.edge?.state === "live"}
 											canAdd={project.permissions.some(permission => permission.kind === "public")}
 											removing={removingDomain}
 											onAdd={() => {
@@ -436,6 +437,12 @@ export const ProjectsRoute: React.FC = () => {
 									setRecordOf(shown.name);
 								}}
 								onRemove={removed => void removeDomain(removed).catch(() => undefined)}
+										/>
+									)}
+									{tab === "domains" && (
+										<Projects.Edge
+											project={project}
+											onChange={edge => update({ edge })}
 										/>
 									)}
 									{tab === "logs" && <Projects.Logs logs={project.logs} />}

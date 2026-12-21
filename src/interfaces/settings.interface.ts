@@ -26,3 +26,8 @@ export interface Settings {
 	notifications: Record<NotificationKey, boolean>;
 	tunnel: { account: string } | null;
 }
+
+export interface TunnelRights {
+	workers: boolean;
+	routes: boolean;
+}

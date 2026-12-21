@@ -1,5 +1,5 @@
 import {
-	DnsRecord, LogLevel, PermissionKind, Project, ProjectDeploy, ProjectDomain,
+	DnsRecord, LogLevel, PermissionKind, Project, ProjectDeploy, ProjectDomain, ProjectEdge,
 	ProjectEndpoint, ProjectFile, ProjectFileChange, ProjectLog, ProjectPermission, Projects, SettingField
 } from "@/interfaces/projects.interface";
 
@@ -33,6 +33,8 @@ export const projectMock = (id: string): Project => {
 	if (!found) throw { status: 404, code: "not-found", details: {} }
 	return found;
 }
+
+export const edgeMock = (isOn: boolean): ProjectEdge | null => (isOn ? { state: "live", version: "3f9a1c2d4e5f6a7b", files: 128, bytes: 4_404_019, deployedAt: Date.now(), problem: null } : null);
 
 export const domainMock = (name: string, now = Date.now()): ProjectDomain => {
 	if (name.includes("taken")) throw { status: 409, code: "domain-taken", details: {} }
@@ -186,6 +188,7 @@ export const projectsMock = (now = Date.now()): Projects => withSources({
 				endpoint(null, "/apps/files/events", false, 3)
 			],
 			domains: [{ name: "files.example.com", record: record("files.example.com"), state: "active", addedAt: now - 12 * DAY }],
+			edge: { state: "live", version: "3f9a1c2d4e5f6a7b", files: 128, bytes: 4_404_019, deployedAt: now - 5 * 60_000, problem: null },
 			logs: logs(now, [
 				[2, "info", "GET /apps/files/list 200 · 14 ms"],
 				[9, "info", "upload finished: Documents/contract.pdf · 2.4 MB"],
@@ -222,6 +225,7 @@ export const projectsMock = (now = Date.now()): Projects => withSources({
 				endpoint("GET", "/apps/photos/albums", false, 20)
 			],
 			domains: [],
+			edge: null,
 			logs: logs(now, [
 				[18, "info", "phone check: 6 new photos copied"],
 				[78, "info", "phone check: nothing new"],
@@ -253,6 +257,7 @@ export const projectsMock = (now = Date.now()): Projects => withSources({
 			customLogo: null,
 			endpoints: [endpoint("POST", "/apps/bot/webhook", true, 141)],
 			domains: [{ name: "bot.example.com", record: record("bot.example.com"), state: "pending", addedAt: now - 2 * HOUR }],
+			edge: null,
 			logs: logs(now, [
 				[5, "info", "message sent: disk temperature is back to normal"],
 				[47, "error", "telegram: 401 Unauthorized — bot token is not set"],
@@ -287,6 +292,7 @@ export const projectsMock = (now = Date.now()): Projects => withSources({
 				endpoint(null, "/apps/music/player", false, 0)
 			],
 			domains: [],
+			edge: null,
 			logs: logs(now, [
 				[4320, "info", "stopped by the owner"],
 				[4350, "info", "rescan finished: 1 842 tracks"]
@@ -320,6 +326,7 @@ export const projectsMock = (now = Date.now()): Projects => withSources({
 				endpoint("POST", "/apps/notes/notes", false, 1)
 			],
 			domains: [],
+			edge: null,
 			logs: logs(now, [[120, "info", "started"]]),
 			permissions: [],
 			site: { isPublic: false, areFilesOpen: false, addresses: [] },

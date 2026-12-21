@@ -1,8 +1,8 @@
 import { request } from "@/api/http.api";
 import { command } from "@/api/tauri.api";
 import { mocked, previewOr } from "@/api/mock.api";
-import { NotificationKey, Settings } from "@/interfaces/settings.interface";
-import { tunnelConnectMock } from "@/mock/settings.mock";
+import { NotificationKey, Settings, TunnelRights } from "@/interfaces/settings.interface";
+import { tunnelConnectMock, tunnelRightsMock } from "@/mock/settings.mock";
 
 export const settingsApi = {
 	get: (): Promise<Settings> => request<Settings>("GET", "/settings"),
@@ -16,6 +16,7 @@ export const settingsApi = {
 	openHelp: (page: "cloudflare-tokens" | "tailscale"): Promise<void> => command<void>("help_open", { page }, async () => {
 		window.open(page === "tailscale" ? "https://tailscale.com/download" : "https://dash.cloudflare.com/profile/api-tokens", "_blank");
 	}),
+	tunnelRights: (): Promise<TunnelRights> => previewOr(() => request<TunnelRights>("GET", "/settings/tunnel/rights"), () => tunnelRightsMock(), 900),
 	disconnectTunnel: (): Promise<void> => previewOr(() => request<void>("DELETE", "/settings/tunnel"), () => undefined, 700),
 	setNotification: (key: NotificationKey, isEnabled: boolean): Promise<boolean> => (
 		request<{ isEnabled: boolean }>("POST", "/settings/notifications", { key, isEnabled }).then(result => result.isEnabled)
