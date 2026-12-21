@@ -1038,7 +1038,9 @@
 	.map__node--notify &,
 	.map__node--device &,
 	.map__node--computer &,
-	.map__node--gpu & {
+	.map__node--gpu &,
+	.map__node--project &,
+	.map__node--torrent & {
 		background-color: var(--base-color-success-soft);
 		color: var(--base-color-success);
 	}
@@ -1998,6 +2000,17 @@
 
 .request__text {
 	line-height: 1.5;
+	color: var(--base-color-text-secondary);
+}
+
+.request__group {
+	display: flex;
+	flex-direction: column;
+	gap: var(--spacing-small);
+}
+
+.request__hint {
+	line-height: 1.45;
 	color: var(--base-color-text-secondary);
 }
 

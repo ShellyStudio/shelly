@@ -10,10 +10,12 @@ export const CONFIG_FILE = "shelly.toml";
 export const LEGACY_CONFIG_FILE = "shelly.config.ts";
 export const UI_FRAMEWORKS = ["react", "vue"] as const;
 
-const TOP_KEYS = ["id", "language", "name", "description", "icon"];
+const TOP_KEYS = ["id", "language", "name", "description", "icon", "neighbors"];
 const ICON_PATTERN = /^(?!.*(?:^|\/)\.{1,2}(?:\/|$))[\w.-]+(?:\/[\w.-]+)*\.(png|jpe?g|webp|gif|svg|ico)$/i;
-const LIST_PERMISSIONS = ["network", "volumes", "remotes", "devices", "computer"];
-const FLAG_PERMISSIONS = ["public", "domain", "jobs", "notifications", "gpu"];
+const LIST_PERMISSIONS = ["network", "volumes", "remotes", "devices", "computer", "projects"];
+const NEIGHBOR_PATTERN = /^(?:(?:GET|POST|PUT|DELETE) )?(?:\/\*|\/(?:[\w~:.-]+(?:\/[\w~:.-]+)*(?:\/\*)?)?)$/;
+const NEIGHBOR_LIMIT = 50;
+const FLAG_PERMISSIONS = ["public", "domain", "jobs", "notifications", "gpu", "torrents"];
 const UI_KEYS = ["framework", "build", "output", "window"];
 const SETTING_TYPES: Record<string, string[]> = { number: ["min", "max", "default"], choice: ["options"], volume: [], toggle: [], folders: [], secret: [] }
 const SECTIONS = ["permissions", "settings", "ui", "widgets"];
@@ -116,6 +118,10 @@ export const tomlDiagnostics = (text: string): Diagnostic[] => {
 	if (typeof parsed.id !== "string" || !ID_PATTERN.test(parsed.id)) report(null, "id", "id must be 2–32 small latin letters, digits or -");
 	if (parsed.icon !== undefined && (typeof parsed.icon !== "string" || !ICON_PATTERN.test(parsed.icon))) report(null, "icon", "icon must be a picture inside the project, like icon.png or assets/logo.svg (png, jpg, webp, gif, svg or ico)");
 	if (parsed.language !== undefined && !PROJECT_LANGUAGES.includes(parsed.language as ProjectLanguage)) report(null, "language", `language can be ${PROJECT_LANGUAGES.join(" or ")}`);
+	if (parsed.neighbors !== undefined) {
+		const isRight = (rule: unknown) => typeof rule === "string" && NEIGHBOR_PATTERN.test(rule) && !rule.split("/").some(part => part === "." || part === ".." || part === "__shelly");
+		if (!Array.isArray(parsed.neighbors) || parsed.neighbors.length > NEIGHBOR_LIMIT || !parsed.neighbors.every(isRight)) report(null, "neighbors", `neighbors must be a list of up to ${NEIGHBOR_LIMIT} paths, like ["GET /rate", "/files/*"]`);
+	}
 	if (parsed.permissions !== undefined) {
 		if (!isTable(parsed.permissions)) report(null, "permissions", "permissions must be a table: [permissions]");
 		else {

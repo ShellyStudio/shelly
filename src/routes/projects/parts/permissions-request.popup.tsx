@@ -21,6 +21,7 @@ export const PermissionsRequestPopup: React.FC<{
 	const [isGranting, setIsGranting] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 	const isOpen = !!projectId && permissions.length > 0;
+	const kinds = [...new Set(permissions.map(permission => permission.kind))];
 
 	useEffect(() => {
 		setChosen(new Set(permissions.map(permission => permission.key)));
@@ -80,19 +81,32 @@ export const PermissionsRequestPopup: React.FC<{
 				>
 					{t("projects.permissions.request.text")}
 				</StyledTextWidget>
-				{permissions.map(permission => (
-					<CheckboxWidget
-						key={permission.key}
-						isChecked={chosen.has(permission.key)}
-						label={permissionLabel(t, permission)}
-						text={t(`projects.permissions.hints.${permission.kind}`)}
-						onChange={isChecked => setChosen(current => {
-							const next = new Set(current);
-							if (isChecked) next.add(permission.key);
-							else next.delete(permission.key);
-							return next;
-						})}
-					/>
+				{kinds.map(kind => (
+					<div
+						key={kind}
+						className={projectsStyles.request__group}
+					>
+						<StyledTextWidget
+							size="s12"
+							weight="w400"
+							className={projectsStyles.request__hint}
+						>
+							{t(`projects.permissions.hints.${kind}`)}
+						</StyledTextWidget>
+						{permissions.filter(permission => permission.kind === kind).map(permission => (
+							<CheckboxWidget
+								key={permission.key}
+								isChecked={chosen.has(permission.key)}
+								text={permissionLabel(t, permission)}
+								onChange={isChecked => setChosen(current => {
+									const next = new Set(current);
+									if (isChecked) next.add(permission.key);
+									else next.delete(permission.key);
+									return next;
+								})}
+							/>
+						))}
+					</div>
 				))}
 				{error && <NoticeWidget tone="danger">{error}</NoticeWidget>}
 			</div>

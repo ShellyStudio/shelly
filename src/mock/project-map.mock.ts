@@ -61,7 +61,9 @@ export const projectMapMock = (id: string): ProjectMapView => {
 		node("device:tv", "device", "tv", "src/live.ts", 4),
 		node("device:kitchen", "device", "kitchen", "src/live.ts", 5, { isClosed: true }),
 		node("computer", "computer", "this computer", "ui/widgets/latest.html", 9, { detail: "cpu, memory" }),
-		node("gpu", "gpu", "gpu", "src/jobs.ts", 9, { isClosed: true })
+		node("gpu", "gpu", "gpu", "src/jobs.ts", 9, { isClosed: true }),
+		node("project:downloads", "project", "downloads", "src/jobs.ts", 16),
+		node("torrent", "torrent", "torrents", "src/jobs.ts", 24, { isClosed: true })
 	];
 	const edges: MapEdge[] = [
 		{ from: "page:ui/App.tsx", to: "endpoint:GET /albums", kind: "calls", label: null },
@@ -82,6 +84,8 @@ export const projectMapMock = (id: string): ProjectMapView => {
 		{ from: "job:thumbnails", to: "table:photos", kind: "writes", label: null },
 		{ from: "job:thumbnails", to: "network:api.openai.com", kind: "sends", label: null },
 		{ from: "job:thumbnails", to: "gpu", kind: "sends", label: "upscale" },
+		{ from: "job:thumbnails", to: "project:downloads", kind: "calls", label: "GET /torrents" },
+		{ from: "job:backup", to: "torrent", kind: "reads", label: "list" },
 		{ from: "job:backup", to: "volume:tank/photos", kind: "reads", label: null },
 		{ from: "job:backup", to: "remote:archive", kind: "writes", label: null },
 		{ from: "job:backup", to: "notify", kind: "sends", label: null },

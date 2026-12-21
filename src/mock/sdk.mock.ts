@@ -137,6 +137,10 @@ const DOCS: Doc[] = [
 	project("name", "name = \"Notes\" | { en = \"Notes\", ru = \"Заметки\" }", { en: "The name shown in the app. One text for every language, or a text per language.", ru: "Название в приложении. Один текст для всех языков или свой текст для каждого." }, [], "name = { en = \"Notes\", ru = \"Заметки\" }"),
 	project("icon", "icon = \"assets/logo.svg\"", { en: "The project's icon: a picture file inside the project, so it travels with the code to git and back. PNG, JPEG, WebP, GIF, SVG or ICO up to 256 KB. It wins over the site's favicon. «Upload your own» in the app writes this file for you.", ru: "Значок проекта: файл картинки внутри проекта, поэтому он уходит вместе с кодом в git и возвращается обратно. PNG, JPEG, WebP, GIF, SVG или ICO до 256 КБ. Главнее значка сайта. Кнопка «Загрузить свой» в приложении сама кладёт этот файл." }, [], "icon = \"icon.png\""),
 	project("description", "description = \"…\" | { en = \"…\", ru = \"…\" }", { en: "A short line about the project, shown under its name.", ru: "Короткая строка о проекте, видна под названием." }, [], "description = { en = \"Family notes\", ru = \"Семейные заметки\" }"),
+	project("neighbors", "neighbors = [\"GET /rate\", \"/files/*\"]", {
+		en: "The paths other projects on this server may call with projects.call, up to 50. A method in front opens only that method, :name matches any one part and /* everything below. Without this line the project is closed to neighbours. In the handler request.caller is the id of the project that asks, and isOwner is false.",
+		ru: "Пути, которые другие проекты этого сервера могут вызывать через projects.call, до 50. Метод впереди открывает только его, :name — любая одна часть пути, /* — всё внутри. Без этой строки проект закрыт для соседей. В обработчике request.caller — id проекта, который спрашивает, а isOwner равно false."
+	}, [], "neighbors = [\"GET /rate\"]"),
 	permission("volumes", "volume", "volumes = [\"tank/files\"]", { en: "Asks for access to ZFS volumes. The project sees each one at /shelly/volumes/<pool>/<name> once the owner allows it.", ru: "Просит доступ к томам ZFS. Каждый том появляется у проекта в /shelly/volumes/<пул>/<имя>, когда владелец разрешит." }, "volumes = [\"tank/music\"]"),
 	permission("network", "network", "network = [\"api.example.com\"]", { en: "Lets the project reach addresses on the internet, like api.telegram.org or *.example.com. Every other address stays closed. The owner sees every address on the Permissions tab.", ru: "Разрешает проекту обращаться к адресам в интернете, например api.telegram.org или *.example.com. Все остальные адреса закрыты. Владелец видит каждый адрес на вкладке «Разрешения»." }, "network = [\"api.telegram.org\"]"),
 	permission("remotes", "remote", "remotes = [\"archive\"]", { en: "Asks for access to connected outside storages by their names from the Storage section.", ru: "Просит доступ к подключённым внешним хранилищам по их названиям из раздела «Хранилища»." }, "remotes = [\"archive\"]"),
@@ -153,6 +157,10 @@ const DOCS: Doc[] = [
 		en: "Asks for the server's graphics cards for heavy work like upscaling photos and video. The owner chooses which cards the project gets; each card is shared, so the work waits in its queue with other projects.",
 		ru: "Просит видеокарты сервера для тяжёлой работы вроде апскейла фото и видео. Какие карты достанутся проекту, выбирает владелец; каждая карта общая, поэтому работа ждёт в её очереди вместе с другими проектами."
 	}, "gpu = true"),
+	permission("torrents", "torrent", "torrents = true", {
+		en: "Lets the project download torrents to the volumes it may use. Shelly runs the engine apart from the project: it reaches the internet but not the home network. While it downloads, others in the swarm see the server's address.",
+		ru: "Разрешает проекту скачивать торренты на тома, к которым у него есть доступ. Движок Shelly запускает отдельно от проекта: ему доступен интернет, но не домашняя сеть. Во время загрузки другие участники раздачи видят адрес сервера."
+	}, "torrents = true"),
 	permission("projects", "project", "projects = [\"currency\"]", {
 		en: "Asks to call other projects on this server by their ids. Each one shows up on the Permissions tab; the called project answers only on the paths it opens to neighbours.",
 		ru: "Просит вызывать другие проекты этого сервера по их id. Каждый виден на вкладке «Разрешения»; вызванный проект отвечает только на те пути, которые сам открыл соседям."
@@ -172,8 +180,8 @@ const DOCS: Doc[] = [
 	ui("build", "build = \"seo-build\"", { en: "Your own build: runs this script from ui/package.json instead of Vite.", ru: "Своя сборка: запускает этот скрипт из ui/package.json вместо Vite." }, "build = \"seo-build\""),
 	ui("output", "output = \"dist\"", { en: "The folder inside ui that your own build makes, ui/dist by default. Works only together with build.", ru: "Папка внутри ui, которую делает своя сборка, по умолчанию ui/dist. Работает только вместе с build." }, "build = \"build\"\noutput = \"out/site\""),
 	ui("window", "window = { width = 1100, height = 720, titlebar = false }", {
-		en: "Lets the project open in its own window of the Shelly app, with its icon, its name and its own taskbar button and without the Shelly menu, so it looks like a separate program. titlebar = false hides the system title bar, and the page draws its own with app.window; true by default. On the Interface tab the owner opens the window and makes a shortcut — on the desktop and in Start on Windows, in Applications on a Mac, in the app menu on Linux — which opens it even when Shelly is closed. When the site is public, Chrome and Edge also offer to install it as an app on a computer or a phone, with the same name and icon. window = true takes 1100 × 720; sides are 320–3840. Sign-in and permissions stay the same.",
-		ru: "Позволяет открыть проект в собственном окне приложения Shelly — со своим значком, названием и кнопкой в панели задач, без меню Shelly, поэтому он выглядит как отдельная программа. titlebar = false убирает системный заголовок окна, и страница рисует свой через app.window; по умолчанию true. На вкладке «Интерфейс» владелец открывает окно и делает ярлык — на рабочем столе и в «Пуске» на Windows, в «Программах» на Mac, в меню приложений на Linux: он открывает окно, даже когда Shelly закрыт. Если сайт публичный, Chrome и Edge ещё и предлагают установить его как приложение на компьютер или телефон, с тем же названием и значком. window = true — это 1100 × 720; стороны от 320 до 3840. Вход и разрешения те же."
+		en: "Lets the project open in its own window of the Shelly app, with its icon, its name and its own taskbar button and without the Shelly menu, so it looks like a separate program. titlebar = false hides the system title bar, and the page draws its own with app.window; true by default. On the Interface tab the owner opens the window and makes a shortcut — on the desktop and in Start on Windows, in Applications on a Mac, in the app menu on Linux — which opens it even when Shelly is closed. When the site is public, Chrome and Edge also offer to install it as an app on a computer or a phone, with the same name and icon. window = true takes 1100 × 720; sides are 320–3840. minWidth and minHeight keep the window from getting smaller, 60% of the size by default. Sign-in and permissions stay the same.",
+		ru: "Позволяет открыть проект в собственном окне приложения Shelly — со своим значком, названием и кнопкой в панели задач, без меню Shelly, поэтому он выглядит как отдельная программа. titlebar = false убирает системный заголовок окна, и страница рисует свой через app.window; по умолчанию true. На вкладке «Интерфейс» владелец открывает окно и делает ярлык — на рабочем столе и в «Пуске» на Windows, в «Программах» на Mac, в меню приложений на Linux: он открывает окно, даже когда Shelly закрыт. Если сайт публичный, Chrome и Edge ещё и предлагают установить его как приложение на компьютер или телефон, с тем же названием и значком. window = true — это 1100 × 720; стороны от 320 до 3840. minWidth и minHeight не дают окну стать меньше, по умолчанию 60% от размера. Вход и разрешения те же."
 	}, "window = { width = 1100, height = 720, titlebar = false }"),
 	ui("tv", "tv = \"tv/index.html\"", {
 		en: "A separate page for a TV: big, without a mouse, moved around with the arrows of the remote. It opens in the TV's browser or on a Chromecast through device.show; the page gets the remote's buttons from app.on(\"key\").",
@@ -221,7 +229,7 @@ const DOCS: Doc[] = [
 	},
 	{
 		name: "media.thumbnail",
-		signature: "media.thumbnail(source: { volume: Volume | Bucket; path: string }, options?: { size?: number }): Promise<Uint8Array | null>",
+		signature: "media.thumbnail(source: { volume: Volume | string; path: string }, options?: { size?: number }): Promise<Uint8Array | null>",
 		summary: {
 			en: "Makes a JPEG preview of a picture, a video frame or a music cover with the same engine as the Files section, so the project needs neither sharp nor ffmpeg. Previews are kept in the core's cache, so asking again is instant. null when the file has no picture.",
 			ru: "Делает превью в JPEG из картинки, кадра видео или обложки музыки тем же движком, что и раздел «Файлы», поэтому проекту не нужны ни sharp, ни ffmpeg. Превью хранятся в кэше ядра, поэтому повторный запрос мгновенный. null, если у файла нет картинки."
@@ -235,10 +243,10 @@ const DOCS: Doc[] = [
 	},
 	{
 		name: "media.info",
-		signature: "media.info(source: { volume: Volume | Bucket; path: string }): Promise<{ kind: \"image\" | \"video\" | \"audio\"; durationSeconds: number | null; width: number | null; height: number | null; videoCodec: string | null; audioCodec: string | null; hasCover: boolean } | null>",
+		signature: "media.info(source: { volume: Volume | string; path: string }): Promise<{ kind: \"image\" | \"video\" | \"audio\"; durationSeconds: number | null; width: number | null; height: number | null; videoCodec: string | null; audioCodec: string | null; hasCover: boolean; audio: { index: number; language: string | null; title: string | null; codec: string | null; channels: number | null; isDefault: boolean }[]; subtitles: { index: number; language: string | null; title: string | null; codec: string | null; isDefault: boolean; isForced: boolean; isText: boolean }[] } | null>",
 		summary: {
-			en: "Reads what a media file is: the length, the size of the picture, the codecs and whether music has a cover. Handy to build a library, sort by length or skip files a TV cannot play. null when the file is not a picture, video or sound.",
-			ru: "Читает, что за медиафайл: длину, размер картинки, кодеки и есть ли у музыки обложка. Удобно, чтобы собрать библиотеку, сортировать по длине или пропустить файлы, которые телевизор не сыграет. null, если файл не картинка, не видео и не звук."
+			en: "Reads what a media file is: the length, the size of the picture, the codecs, whether music has a cover, and every sound track and subtitle track with its language and title. Handy to build a library, show 4K, sort by length or offer the dubs a film has. null when the file is not a picture, video or sound.",
+			ru: "Читает, что за медиафайл: длину, размер картинки, кодеки, есть ли у музыки обложка, а ещё все звуковые дорожки и субтитры с языком и названием. Удобно, чтобы собрать библиотеку, показать 4K, сортировать по длине или предложить озвучки фильма. null, если файл не картинка, не видео и не звук."
 		},
 		parameters: [{ name: "source", text: { en: "What storage.volume or storage.remote gave and the path of the file.", ru: "То, что вернул storage.volume или storage.remote, и путь к файлу." } }],
 		permission: "volume",
@@ -257,10 +265,88 @@ const DOCS: Doc[] = [
 		en: "Shows a picture from a volume in the project's interface. The file gets no address of its own: the core checks the permission and hands the page a blob: link that works only there and only while the page is open. Use the link in your own <img> or as a CSS background, styled any way you like. Call revoke() when the picture is gone.",
 		ru: "Показывает картинку с тома в интерфейсе проекта. У файла нет своего адреса: ядро проверяет разрешение и отдаёт странице ссылку blob:, которая работает только на ней и только пока она открыта. Ссылку ставите в свой <img> или в фон через CSS, оформление любое. Когда картинка больше не нужна, вызовите revoke()."
 	}, "const cover = await media.image(settings.volume, \"covers/album.jpg\");\ndocument.querySelector(\".cover\").src = cover.url;"),
-	media("video", {
-		en: "Plays a video from a volume. The video streams in parts through a link that works only inside Shelly and only while the page is open, so it starts at once and can be rewound, and the file has no address of its own. Put the link into a <video> without controls and build your own player: buttons, progress bar, any design. Call revoke() when the player closes.",
-		ru: "Проигрывает видео с тома. Видео идёт частями по ссылке, которая работает только внутри Shelly и только пока страница открыта, поэтому начинается сразу и перематывается, а у файла нет своего адреса. Ссылку ставите в <video> без controls и делаете свой плеер: кнопки, полоса прогресса, любой дизайн. Когда плеер закрывается, вызовите revoke()."
-	}, "const clip = await media.video(settings.volume, \"videos/trip.mp4\");\nconst player = document.querySelector(\"video\");\nplayer.src = clip.url;\nplayButton.onclick = () => player.paused ? player.play() : player.pause();"),
+	{
+		module: "@shelly/sdk/ui",
+		name: "media.attach",
+		signature: "media.attach(video: HTMLVideoElement, volume: string, path: string, options?: { audio?: number; start?: number; dub?: string }): Promise<{ kind: \"file\" | \"segments\" | \"stream\"; offset: number; destroy(): void }>",
+		summary: {
+			en: "Plays a video from a volume in your own <video> element, with any sound track and a dub, and with real length and rewinding. A file the browser plays as it is goes straight in. Otherwise the core cuts the video into pieces of about six seconds between key frames, turns the sound into AAC and does not re-encode the picture; the page feeds the pieces into the <video> with Media Source and keeps about half a minute ahead. currentTime is the real time in the film, so to rewind just set video.currentTime. Call destroy() before you attach another file.",
+			ru: "Проигрывает видео с тома в вашем элементе <video> с любой звуковой дорожкой и озвучкой, с настоящей длиной и перемоткой. Файл, который браузер играет как есть, идёт напрямую. Иначе ядро режет видео на куски около шести секунд между ключевыми кадрами, переводит звук в AAC и не перекодирует картинку, а страница подаёт куски в <video> через Media Source и держит запас около полуминуты. currentTime — настоящее время в фильме, поэтому для перемотки достаточно задать video.currentTime. Перед тем как подключить другой файл, вызовите destroy()."
+		},
+		parameters: [
+			{ name: "video", text: { en: "Your <video> element.", ru: "Ваш элемент <video>." } },
+			MEDIA_VOLUME,
+			MEDIA_PATH,
+			{ name: "options.audio", text: { en: "The number of the sound track from media.info, 0 for the first.", ru: "Номер звуковой дорожки из media.info, 0 — первая." } },
+			{ name: "options.start", text: { en: "Where to start, in seconds.", ru: "С какой секунды начать." } },
+			{ name: "options.dub", text: { en: "A sound file on the same volume to play instead of the film's own sound, like a dub in .mka, .ac3 or .m4a.", ru: "Звуковой файл на том же томе, который играет вместо звука фильма, например озвучка в .mka, .ac3 или .m4a." } }
+		],
+		permission: "volume",
+		example: "const info = await media.info(settings.volume, \"films/Dune.mkv\");\nconst russian = info.audio.find(track => track.language === \"rus\")?.index ?? 0;\nconst film = await media.attach(player, settings.volume, \"films/Dune.mkv\", { audio: russian, start: 600 });\nplayer.play();\nrewind.onclick = () => player.currentTime += 30;\nleave.onclick = () => film.destroy();"
+	},
+	{
+		module: "@shelly/sdk/ui",
+		name: "media.video",
+		signature: "media.video(volume: string, path: string, options?: { audio?: number; start?: number; dub?: string }): Promise<MediaFile & { start: number }>",
+		summary: {
+			en: "Plays a video from a volume. Without options the file streams as it is in parts, so it starts at once and can be rewound. With audio, start or dub the core repacks the video on the fly without re-encoding the picture: it takes the chosen sound track, turns DTS, AC3 and other sounds browsers cannot play into AAC, and starts from the nearest key frame before start. start in the answer is where the video really begins, so the time on screen is start + currentTime; to rewind, ask for a new link. The link works only inside Shelly and only while the page is open.",
+			ru: "Проигрывает видео с тома. Без параметров файл идёт как есть частями, поэтому начинается сразу и перематывается. С audio, start или dub ядро на лету перепаковывает видео, не перекодируя картинку: берёт выбранную звуковую дорожку, переводит DTS, AC3 и другой звук, который браузеры не играют, в AAC и начинает с ближайшего ключевого кадра перед start. start в ответе — где видео на самом деле начинается, поэтому время на экране — start + currentTime; для перемотки попросите новую ссылку. Ссылка работает только внутри Shelly и только пока страница открыта."
+		},
+		parameters: [
+			MEDIA_VOLUME,
+			MEDIA_PATH,
+			{ name: "options.audio", text: { en: "The number of the sound track from media.info, 0 for the first.", ru: "Номер звуковой дорожки из media.info, 0 — первая." } },
+			{ name: "options.start", text: { en: "Where to start, in seconds.", ru: "С какой секунды начать." } },
+			{ name: "options.dub", text: { en: "A sound file on the same volume to play instead of the film's own sound, like a dub in .mka, .ac3 or .m4a.", ru: "Звуковой файл на том же томе, который играет вместо звука фильма, например озвучка в .mka, .ac3 или .m4a." } }
+		],
+		permission: "volume",
+		example: "const info = await media.info(settings.volume, \"films/Dune.mkv\");\nconst russian = info.audio.find(track => track.language === \"rus\")?.index ?? 0;\nconst film = await media.video(settings.volume, \"films/Dune.mkv\", { audio: russian, start: 600 });\nplayer.src = film.url;\nplayer.ontimeupdate = () => clock.textContent = Math.floor(film.start + player.currentTime);"
+	},
+	{
+		module: "@shelly/sdk/ui",
+		name: "media.info",
+		signature: "media.info(volume: string, path: string): Promise<{ kind: \"image\" | \"video\" | \"audio\"; durationSeconds: number | null; width: number | null; height: number | null; videoCodec: string | null; audioCodec: string | null; hasCover: boolean; audio: { index: number; language: string | null; title: string | null; codec: string | null; channels: number | null; isDefault: boolean }[]; subtitles: { index: number; language: string | null; title: string | null; codec: string | null; isDefault: boolean; isForced: boolean; isText: boolean }[] }>",
+		summary: {
+			en: "Reads a media file on the page: the length, the picture size, the codecs and every sound and subtitle track with its language and title, to offer a choice of dub and subtitles in your player.",
+			ru: "Читает медиафайл на странице: длину, размер картинки, кодеки и все звуковые дорожки и субтитры с языком и названием, чтобы предложить в своём плеере выбор озвучки и субтитров."
+		},
+		parameters: [MEDIA_VOLUME, MEDIA_PATH],
+		permission: "volume",
+		example: "const info = await media.info(settings.volume, \"films/Dune.mkv\");\nfor (const track of info.audio) menu.append(new Option(track.title ?? track.language ?? `#${track.index + 1}`, track.index));"
+	},
+	{
+		module: "@shelly/sdk/ui",
+		name: "media.subtitles",
+		signature: "media.subtitles(volume: string, path: string, track?: number): Promise<string>",
+		summary: {
+			en: "Gives subtitles as WebVTT text. With track it takes a subtitle track out of the video; without it the path is a subtitle file itself: .srt, .ass, .ssa or .vtt, in UTF-8 or the old Windows Cyrillic. Picture subtitles (PGS, VobSub) are not text and are refused. The first read of a big film takes a while, then the core keeps the result.",
+			ru: "Отдаёт субтитры текстом WebVTT. С track достаёт дорожку субтитров из видео; без него путь — сам файл субтитров: .srt, .ass, .ssa или .vtt, в UTF-8 или старой кириллице Windows. Субтитры-картинки (PGS, VobSub) не текст, их не отдаёт. Первое чтение большого фильма занимает время, потом ядро хранит результат."
+		},
+		parameters: [
+			MEDIA_VOLUME,
+			MEDIA_PATH,
+			{ name: "track", text: { en: "The number of the subtitle track from media.info.", ru: "Номер дорожки субтитров из media.info." } }
+		],
+		permission: "volume",
+		example: "const text = await media.subtitles(settings.volume, \"films/Dune.mkv\", 0);\nconst cues = parseVtt(text).map(cue => ({ ...cue, from: cue.from - film.start, to: cue.to - film.start }));"
+	},
+	{
+		module: "@shelly/sdk/ui",
+		name: "media.frame",
+		signature: "media.frame(volume: string, path: string, options?: { at?: number; width?: number }): MediaFile",
+		summary: {
+			en: "A JPEG frame of a video at the given second, for a backdrop, a poster or a preview over the progress bar. The width is rounded up to 240, 480, 960, 1280 or 1920 pixels. The core keeps frames, so asking again is instant.",
+			ru: "Кадр видео в JPEG на нужной секунде — для фона, обложки или превью над полосой прогресса. Ширина округляется вверх до 240, 480, 960, 1280 или 1920 пикселей. Ядро хранит кадры, поэтому повторный запрос мгновенный."
+		},
+		parameters: [
+			MEDIA_VOLUME,
+			MEDIA_PATH,
+			{ name: "options.at", text: { en: "The second of the frame, 0 by default.", ru: "Секунда кадра, по умолчанию 0." } },
+			{ name: "options.width", text: { en: "The width in pixels, 480 by default.", ru: "Ширина в пикселях, по умолчанию 480." } }
+		],
+		permission: "volume",
+		example: "hero.style.backgroundImage = `url(${media.frame(settings.volume, \"films/Dune.mkv\", { at: 900, width: 1920 }).url})`;"
+	},
 	media("audio", {
 		en: "Plays music or any sound from a volume. Like video, it streams through a link that works only inside Shelly and can be rewound, and the file has no address of its own. Put the link into an <audio> without controls and draw your own player: cover, track list, buttons, any design. Call revoke() when the track changes.",
 		ru: "Проигрывает музыку или любой звук с тома. Как и видео, идёт потоком по ссылке, которая работает только внутри Shelly, и перематывается, а у файла нет своего адреса. Ссылку ставите в <audio> без controls и рисуете свой плеер: обложка, список треков, кнопки, любой дизайн. При смене трека вызовите revoke()."
@@ -476,6 +562,98 @@ const DOCS: Doc[] = [
 		example: "const status = await server.status();\nconst photos = status.volumes.find(volume => volume.name === settings.volume);\nif (photos && photos.usedBytes / photos.totalBytes > 0.9) await notifications.send(\"The photo volume is almost full\");"
 	},
 	{
+		name: "torrents.add",
+		signature: "torrents.add(source: { volume: Volume | string; folder?: string; magnet: string } | { volume: Volume | string; folder?: string; file: Uint8Array }): Promise<Torrent>",
+		summary: {
+			en: "Adds a torrent by a magnet link or the bytes of a .torrent file. Nothing downloads yet: the state is searching while the file list of a magnet link is being found, then choosing. Shelly runs the engine apart from the project; it reaches the internet but not the home network.",
+			ru: "Добавляет торрент по magnet-ссылке или содержимому файла .torrent. Пока ничего не скачивается: состояние searching, пока ищется список файлов magnet-ссылки, затем choosing. Движок Shelly запускает отдельно от проекта; ему доступен интернет, но не домашняя сеть."
+		},
+		parameters: [
+			{ name: "volume", text: { en: "The volume for the files. The project needs access to it.", ru: "Том для файлов. У проекта должен быть к нему доступ." } },
+			{ name: "folder", text: { en: "The folder on the volume where whole files appear, / by default.", ru: "Папка на томе, где появятся готовые файлы, по умолчанию /." } },
+			{ name: "magnet, file", text: { en: "A magnet link or a .torrent file, one of them.", ru: "Magnet-ссылка или файл .torrent, что-то одно." } }
+		],
+		permission: "torrent",
+		example: "const torrent = await torrents.add({ magnet: request.body.magnet, volume: \"tank/films\", folder: \"/new\" });"
+	},
+	{
+		name: "torrents.list",
+		signature: "torrents.list(): Promise<Torrent[]>",
+		summary: {
+			en: "All torrents of this project, the newest first, with their state, files and progress from 0 to 1.",
+			ru: "Все торренты этого проекта, новые сначала: состояние, файлы и прогресс от 0 до 1."
+		},
+		parameters: [],
+		permission: "torrent",
+		example: "http.get(\"/downloads\", async () => torrents.list());"
+	},
+	{
+		name: "torrents.get",
+		signature: "torrents.get(id: string): Promise<Torrent>",
+		summary: {
+			en: "One torrent. When it is done, savedAs of each chosen file is its path on the volume.",
+			ru: "Один торрент. Когда он готов, savedAs каждого выбранного файла — его путь на томе."
+		},
+		parameters: [
+			{ name: "id", text: { en: "The id of the torrent from add or list.", ru: "Id торрента из add или list." } }
+		],
+		permission: "torrent",
+		example: "const { state, progress, files } = await torrents.get(id);"
+	},
+	{
+		name: "torrents.choose",
+		signature: "torrents.choose(id: string, files: number[]): Promise<Torrent>",
+		summary: {
+			en: "Chooses the files by their index and starts the download. Whole files appear in the folder at the end, unfinished ones never do. While it downloads, the engine also shares pieces with others, who see the server's address.",
+			ru: "Выбирает файлы по их index и начинает загрузку. В папке появляются только готовые файлы, недокачанных там не бывает. Во время загрузки движок и раздаёт части другим, и они видят адрес сервера."
+		},
+		parameters: [
+			{ name: "id", text: { en: "The id of the torrent from add or list.", ru: "Id торрента из add или list." } },
+			{ name: "files", text: { en: "The index of each wanted file.", ru: "Index каждого нужного файла." } }
+		],
+		permission: "torrent",
+		example: "const films = torrent.files.filter(file => file.path.endsWith(\".mkv\"));\nawait torrents.choose(torrent.id, films.map(file => file.index));"
+	},
+	{
+		name: "torrents.pause",
+		signature: "torrents.pause(id: string): Promise<Torrent>",
+		summary: {
+			en: "Pauses a download and keeps what is already there.",
+			ru: "Ставит загрузку на паузу, скачанное сохраняется."
+		},
+		parameters: [
+			{ name: "id", text: { en: "The id of the torrent from add or list.", ru: "Id торрента из add или list." } }
+		],
+		permission: "torrent",
+		example: "await torrents.pause(id);"
+	},
+	{
+		name: "torrents.resume",
+		signature: "torrents.resume(id: string): Promise<Torrent>",
+		summary: {
+			en: "Goes on with a paused or failed download.",
+			ru: "Продолжает загрузку после паузы или ошибки."
+		},
+		parameters: [
+			{ name: "id", text: { en: "The id of the torrent from add or list.", ru: "Id торрента из add или list." } }
+		],
+		permission: "torrent",
+		example: "await torrents.resume(id);"
+	},
+	{
+		name: "torrents.remove",
+		signature: "torrents.remove(id: string): Promise<void>",
+		summary: {
+			en: "Forgets a torrent and deletes its unfinished pieces. Files that are already in place stay.",
+			ru: "Забывает торрент и удаляет недокачанные части. Уже готовые файлы остаются на месте."
+		},
+		parameters: [
+			{ name: "id", text: { en: "The id of the torrent from add or list.", ru: "Id торрента из add или list." } }
+		],
+		permission: "torrent",
+		example: "await torrents.remove(id);"
+	},
+	{
 		name: "projects.call",
 		signature: "projects.call<Answer>(id: string, path: string, options?: { method?: \"GET\" | \"POST\" | \"PUT\" | \"DELETE\"; body?: unknown }): Promise<Answer>",
 		summary: {
@@ -534,7 +712,7 @@ const DOCS: Doc[] = [
 		parameters: [
 			{ name: "source", text: { en: "The photo or video on a volume the project may use.", ru: "Фото или видео на томе, к которому у проекта есть доступ." } },
 			{ name: "options.scale", text: { en: "2 or 4 times, a video also 3; 2 by default.", ru: "Во сколько раз, 2 или 4, видео ещё и 3; по умолчанию 2." } },
-			{ name: "options.to", text: { en: "Where to save on the same volume, like upscaled/photo.png; next to the original with -x2 or -x4 by default. The extension picks the format.", ru: "Куда сохранить на том же томе, например upscaled/photo.png; по умолчанию рядом с оригиналом с -x2 или -x4. Формат — по расширению." } },
+			{ name: "options.to", text: { en: "Where to save on the same volume, like upscaled/photo.png; next to the original with -x2 or -x4 by default, a video as .mp4 so that Windows, phones and TVs show and play it. The extension picks the format.", ru: "Куда сохранить на том же томе, например upscaled/photo.png; по умолчанию рядом с оригиналом с -x2 или -x4, видео — в .mp4, чтобы его показывали и играли Windows, телефоны и телевизоры. Формат — по расширению." } },
 			{ name: "options.card", text: { en: "The id of a card from gpu.cards(), to run on that card only; the fastest one by default.", ru: "id карты из gpu.cards(), чтобы работать только на ней; по умолчанию — самая быстрая." } },
 			{ name: "options.cards", text: { en: "For a video: \"all\" to share the pieces between every card projects may use, or a list of ids.", ru: "Для видео: \"all\" — поделить куски между всеми картами, разрешёнными проектам, или список id." } },
 			{ name: "options.codec", text: { en: "For a video: h264 or hevc; hevc by default. The pieces are encoded by the processor, so every card gives the same result.", ru: "Для видео: h264 или hevc; по умолчанию hevc. Куски кодирует процессор, поэтому у любой карты результат одинаковый." } },
@@ -696,7 +874,8 @@ const DOCS: Doc[] = [
 	},
 	method("list", "path: string", "Promise<FileEntry[]>", { en: "Lists the files and folders in a folder: name, path, size, kind and the time of the last change.", ru: "Перечисляет файлы и папки в папке: имя, путь, размер, вид и время последнего изменения." }, [VOLUME_PATH], "const entries = await files.list(\"/photos\");"),
 	method("read", "path: string", "Promise<Uint8Array>", { en: "Reads a whole file. For big files use http.file or media.* on the page instead.", ru: "Читает файл целиком. Большие файлы лучше отдавать через http.file или media.* на странице." }, [VOLUME_PATH], "const text = new TextDecoder().decode(await files.read(\"notes/todo.txt\"));"),
-	method("write", "path: string, data: Uint8Array | string", "Promise<void>", { en: "Writes a file, making the folders on the way. An existing file is replaced.", ru: "Записывает файл и создаёт папки по пути. Существующий файл заменяется." }, [VOLUME_PATH, { name: "data", text: { en: "Bytes or text.", ru: "Байты или текст." } }], "await files.write(\"inbox/photo.jpg\", request.body);"),
+	method("write", "path: string, data: Uint8Array | string, options?: { at?: number }", "Promise<void>", { en: "Writes a file, making the folders on the way. An existing file is replaced. With at the data goes in from that byte and the rest of the file stays; at may not be past the end of the file.", ru: "Записывает файл и создаёт папки по пути. Существующий файл заменяется. С at данные пишутся с этого байта, а остальной файл остаётся; at не может быть дальше конца файла." }, [VOLUME_PATH, { name: "data", text: { en: "Bytes or text.", ru: "Байты или текст." } }, { name: "options.at", text: { en: "The byte to write from, from 0 up to the file size.", ru: "Байт, с которого писать, от 0 до размера файла." } }], "await files.write(\"inbox/photo.jpg\", request.body);\nawait files.write(\"log.bin\", part, { at: 1024 });"),
+	method("receive", "request: Request, path: string", "Promise<{ received: number; total: number; isDone: boolean }>", { en: "Takes a file that the page sends with api.upload and writes it to the path. A big file comes in parts of 16 MB, each written in its place, so a broken upload goes on from where it stopped. Write to a hidden folder like .uploads and move the file when isDone is true, so nobody sees half a file. Give back what it returns.", ru: "Принимает файл, который страница отправляет через api.upload, и пишет его по пути. Большой файл приходит частями по 16 МБ, каждая ложится на своё место, поэтому оборванная загрузка продолжается с того места, где остановилась. Пишите в скрытую папку вроде .uploads и переносите файл, когда isDone равно true, чтобы никто не увидел половину файла. Верните то, что он отдал." }, [{ name: "request", text: { en: "The request of the POST handler.", ru: "Запрос обработчика POST." } }, VOLUME_PATH], "http.post(\"/upload\", async request => {\n\tconst name = request.query.name;\n\tconst upload = await files.receive(request, `.uploads/${name}`);\n\tif (upload.isDone) await files.move(`.uploads/${name}`, `inbox/${name}`);\n\treturn upload;\n});"),
 	method("move", "from: string, to: string", "Promise<void>", { en: "Moves or renames a file or a folder inside the same volume.", ru: "Перемещает или переименовывает файл или папку внутри того же тома." }, [{ name: "from", text: { en: "Where it is now.", ru: "Где лежит сейчас." } }, { name: "to", text: { en: "Where it goes.", ru: "Куда переложить." } }], "await files.move(\"inbox/photo.jpg\", \"2026/11/photo.jpg\");"),
 	method("remove", "path: string", "Promise<void>", { en: "Moves a file or a folder to the volume's trash. It can be brought back from the Files section until the trash is emptied.", ru: "Перемещает файл или папку в корзину тома. Пока корзину не очистили, файл можно вернуть в разделе «Файлы»." }, [VOLUME_PATH], "await files.remove(\"inbox/duplicate.jpg\");"),
 	method("info", "path: string", "Promise<FileEntry | null>", { en: "Gives the size, kind and time of the last change of one file, or null when there is no such file.", ru: "Отдаёт размер, вид и время последнего изменения одного файла или null, если файла нет." }, [VOLUME_PATH], "const cover = await files.info(\"covers/album.jpg\");\nif (!cover) log.warn(\"no cover\");"),
@@ -714,7 +893,7 @@ const DOCS: Doc[] = [
 	},
 	{
 		name: "request",
-		signature: "request: { params: Record<string, string>; query: Record<string, string>; body: unknown; rawBody: Uint8Array | null; headers: Record<string, string>; cookies: Record<string, string>; ip: string | null; isOwner: boolean }",
+		signature: "request: { params: Record<string, string>; query: Record<string, string>; body: unknown; rawBody: Uint8Array | null; headers: Record<string, string>; cookies: Record<string, string>; ip: string | null; caller: string | null; isOwner: boolean }",
 		summary: { en: "What an http handler gets. params come from the path (/share/:token), query from ?a=1, body from the request body. rawBody is the body exactly as it came — to check webhook signatures. On the public site cookies, the authorization header and x-* headers (like webhook signatures) come from the visitor, and ip is their address. isOwner is false when a public path is opened without signing in to Shelly.", ru: "То, что получает обработчик http. params — из пути (/share/:token), query — из ?a=1, body — тело запроса. rawBody — тело ровно в том виде, как пришло, — для проверки подписей вебхуков. На публичном сайте cookies, заголовок authorization и заголовки x-* (например, подписи вебхуков) приходят от посетителя, а ip — его адрес. isOwner равно false, когда публичный путь открыли без входа в Shelly." },
 		parameters: [],
 		permission: null,
@@ -837,9 +1016,9 @@ const DOCS: Doc[] = [
 	{
 		module: "@shelly/sdk/ui",
 		name: "api.upload",
-		signature: "api.upload(path: string, file: File, options?: { onProgress?: (part: number) => void }): Promise<unknown>",
-		summary: { en: "Sends a file to a POST handler of the project, in parts, with progress. The handler gets it in request.body.", ru: "Отправляет файл в обработчик POST проекта частями и с прогрессом. Обработчик получает его в request.body." },
-		parameters: [{ name: "path", text: { en: "The handler path, like /upload.", ru: "Путь обработчика, например /upload." } }, { name: "file", text: { en: "A file from <input type=\"file\"> or drag and drop.", ru: "Файл из <input type=\"file\"> или перетаскивания." } }, { name: "onProgress", text: { en: "Gets a number from 0 to 1.", ru: "Получает число от 0 до 1." } }],
+		signature: "api.upload(path: string, file: File, options?: { onProgress?: (part: number) => void; signal?: AbortSignal }): Promise<unknown>",
+		summary: { en: "Sends a file to a POST handler of the project with progress. A file up to 16 MB goes at once; a bigger one goes in parts of 16 MB, asks first how much is already there, and sends a part again after a network failure, so a file of any size gets through and an upload goes on after a break. The handler takes it with volume.receive.", ru: "Отправляет файл в обработчик POST проекта и показывает прогресс. Файл до 16 МБ уходит сразу, больше — частями по 16 МБ: сначала спрашивает, сколько уже есть, и после сбоя сети повторяет часть, поэтому проходит файл любого размера, а загрузка продолжается после обрыва. Обработчик принимает его через volume.receive." },
+		parameters: [{ name: "path", text: { en: "The handler path, like /upload.", ru: "Путь обработчика, например /upload." } }, { name: "file", text: { en: "A file from <input type=\"file\"> or drag and drop.", ru: "Файл из <input type=\"file\"> или перетаскивания." } }, { name: "onProgress", text: { en: "Gets a number from 0 to 1.", ru: "Получает число от 0 до 1." } }, { name: "signal", text: { en: "Stops the upload from an AbortController; it can go on later from the same place.", ru: "Останавливает загрузку через AbortController; потом её можно продолжить с того же места." } }],
 		permission: null,
 		example: "await api.upload(`/upload?name=${file.name}`, file, {\n\tonProgress: part => (bar.value = part)\n});"
 	},
@@ -881,6 +1060,30 @@ const DOCS: Doc[] = [
 		parameters: [],
 		permission: null,
 		example: "title.textContent = app.language === \"ru\" ? \"Музыка\" : \"Music\";"
+	},
+	{
+		module: "@shelly/sdk/ui",
+		name: "app.storage",
+		signature: "app.storage: { get(key: string): Promise<any>; set(key: string, value: any): Promise<void>; remove(key: string): Promise<void> }",
+		summary: {
+			en: "A small store of the page on this computer, its own for every project: what the person picked, which tab was open, whether the intro was shown. Values are anything JSON can hold, up to 64 KB each and 512 KB together; a key is up to 100 characters. get gives null for a missing key, set with null removes it. Every computer keeps its own values and nothing reaches the server: use the database for what must be shared. In a browser outside Shelly it uses the browser's localStorage.",
+			ru: "Маленькое хранилище страницы на этом компьютере, своё у каждого проекта: что человек выбрал, какая вкладка была открыта, показана ли заставка. Значения — всё, что умеет JSON, до 64 КБ каждое и до 512 КБ вместе; ключ до 100 символов. get для отсутствующего ключа даёт null, set с null удаляет ключ. На каждом компьютере свои значения, на сервер ничего не уходит: общее храните в базе данных. В браузере без Shelly используется localStorage браузера."
+		},
+		parameters: [{ name: "key", text: { en: "The name of the value.", ru: "Имя значения." } }, { name: "value", text: { en: "Anything JSON can hold.", ru: "Всё, что умеет JSON." } }],
+		permission: null,
+		example: "const profile = await app.storage.get(\"profile\");\nif (profile) open(profile);\npicker.onchange = () => app.storage.set(\"profile\", picker.value);"
+	},
+	{
+		module: "@shelly/sdk/ui",
+		name: "app.isVisible",
+		signature: "app.isVisible: boolean",
+		summary: {
+			en: "Whether anyone can see the page now. It is false while the window is minimized or hidden in the tray and while the browser tab is in the background. app.on(\"visible\") calls the handler when it changes, so the page can stop timers, animations and polling nobody sees and go on where it stopped.",
+			ru: "Видна ли страница сейчас. Равно false, пока окно свёрнуто или спрятано в трей и пока вкладка браузера в фоне. app.on(\"visible\") вызывает обработчик при каждой смене, поэтому страница может остановить таймеры, анимации и опросы, которые никто не видит, и продолжить с того же места."
+		},
+		parameters: [],
+		permission: null,
+		example: "let timer = 0;\nconst run = isVisible => {\n\tclearInterval(timer);\n\tif (isVisible) timer = setInterval(nextSlide, 9000);\n}\nrun(app.isVisible);\napp.on(\"visible\", run);"
 	},
 	{
 		module: "@shelly/sdk/ui",
@@ -1137,8 +1340,8 @@ const DOCS: Doc[] = [
 ];
 
 const PLANNED = new Set(["@shelly/sdk:jobs.history", "@shelly/sdk:notifications.ask", "@shelly/sdk:journal.record", "@shelly/sdk/react:useSocket", "@shelly/sdk/vue:useSocket",
-	"shelly.toml:permissions.projects", "@shelly/sdk:media.thumbnail", "@shelly/sdk:media.info", "@shelly/sdk:volume.share", "@shelly/sdk:jobs.task", "@shelly/sdk:jobs.run",
-	"@shelly/sdk:store.remember", "@shelly/sdk:request.user", "@shelly/sdk:server.status", "@shelly/sdk:server.on(\"backup\")", "@shelly/sdk:projects.call", "@shelly/sdk/ui:media.protect",
+	"@shelly/sdk:volume.share", "@shelly/sdk:jobs.task", "@shelly/sdk:jobs.run",
+	"@shelly/sdk:store.remember", "@shelly/sdk:request.user", "@shelly/sdk:server.status", "@shelly/sdk:server.on(\"backup\")", "@shelly/sdk/ui:media.protect",
 	"shelly.toml:ui.tv", "@shelly/sdk:device.show", "@shelly/sdk/ui:app.on(\"key\")", "@shelly/sdk/ui:app.native.isAvailable", "@shelly/sdk/ui:app.native.tray",
 	"@shelly/sdk/ui:app.native.notify", "@shelly/sdk/ui:app.native.autostart", "@shelly/sdk/ui:app.native.hotkey"]);
 

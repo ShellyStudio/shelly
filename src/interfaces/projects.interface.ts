@@ -80,7 +80,7 @@ export interface ProjectLog {
 	text: string;
 }
 
-export type PermissionKind = "volume" | "remote" | "device" | "public" | "domain" | "jobs" | "notify" | "network" | "gpu" | "project" | "computer";
+export type PermissionKind = "volume" | "remote" | "device" | "public" | "domain" | "jobs" | "notify" | "network" | "gpu" | "project" | "torrent" | "computer";
 
 export interface ProjectPermission {
 	key: string;
@@ -92,6 +92,8 @@ export interface ProjectPermission {
 export interface ProjectWindow {
 	width: number;
 	height: number;
+	minWidth?: number;
+	minHeight?: number;
 	titlebar?: boolean;
 }
 
@@ -124,6 +126,7 @@ export interface Project {
 	startedAt: number | null;
 	schema: SettingField[];
 	values: SettingValues;
+	savedSecrets?: string[];
 	schemaSource: string;
 	permissionsSource: string;
 	files: ProjectFile[];

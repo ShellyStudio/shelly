@@ -2,7 +2,7 @@ import clsx from "clsx";
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { CategoryIcon, GlobeIcon, NotificationIcon, PaperIcon, SendIcon, ShowIcon, SwapIcon, TimeCircleIcon } from "@/assets/icons/iconly/bold";
-import { BoxIcon, ChipIcon, CloudIcon, DiskIcon, GpuIcon, MonitorIcon } from "@/assets/icons/custom";
+import { BoxIcon, ChipIcon, CloudIcon, DiskIcon, DownloadIcon, GpuIcon, MonitorIcon } from "@/assets/icons/custom";
 import projectsStyles from "../projects.module.scss";
 import { projectsApi } from "@/api/projects.api";
 import { MapEdge, MapEdgeKind, MapNode, MapNodeKind, ProjectFlows, ProjectMapView, ProjectModules } from "@/interfaces/project-map.interface";
@@ -52,7 +52,9 @@ const ICONS: Record<MapNodeKind, IconComponent> = {
 	notify: NotificationIcon,
 	device: MonitorIcon,
 	computer: ChipIcon,
-	gpu: GpuIcon
+	gpu: GpuIcon,
+	project: BoxIcon,
+	torrent: DownloadIcon
 }
 
 const BACK_MARGIN = 18;
@@ -109,7 +111,7 @@ const detailOf = (node: MapNode, t: (key: string) => string): string | null => (
 	node.kind === "computer" && node.detail ? node.detail.split(", ").map(part => t(`projects.permissions.computer.${part}`)).join(", ") : node.detail
 );
 
-const CODE_KINDS = new Set<MapNodeKind>(["endpoint", "table", "store", "volume", "remote", "network", "job", "trigger", "device", "computer", "gpu"]);
+const CODE_KINDS = new Set<MapNodeKind>(["endpoint", "table", "store", "volume", "remote", "network", "job", "trigger", "device", "computer", "gpu", "project", "torrent"]);
 
 const chainOf = (edges: MapEdge[], start: string): { nodes: Set<string>; edges: Set<MapEdge> } => {
 	const nodes = new Set([start]);
@@ -149,9 +151,9 @@ const Node: React.FC<{
 	const { t, i18n } = useTranslation();
 	const Icon = ICONS[node.kind];
 	const calls = node.requestsToday ?? 0;
-	const label = node.kind === "site" || node.kind === "notify" || node.kind === "computer" || node.kind === "gpu" ? t(`projects.map.kinds.${node.kind}`) : node.label;
+	const label = node.kind === "site" || node.kind === "notify" || node.kind === "computer" || node.kind === "gpu" || node.kind === "torrent" ? t(`projects.map.kinds.${node.kind}`) : node.label;
 	const facts = [
-		node.kind === "site" || node.kind === "notify" || node.kind === "computer" || node.kind === "gpu" ? null : t(`projects.map.kinds.${node.kind}`),
+		node.kind === "site" || node.kind === "notify" || node.kind === "computer" || node.kind === "gpu" || node.kind === "torrent" ? null : t(`projects.map.kinds.${node.kind}`),
 		detailOf(node, t),
 		node.isPublic ? t("projects.map.public") : null,
 		calls > 0 ? t("projects.api.requests", { count: calls, formatted: new Intl.NumberFormat(i18n.language).format(calls) }) : null,
@@ -235,7 +237,7 @@ const Cylinder: React.FC<{
 	rowMarks?: Map<string, ChangeMark>;
 }> = ({ node, rows, isDim, isActive, nodeRef, onHover, onOpen, minHeight, mark, rowMarks }) => {
 	const { t } = useTranslation();
-	const title = node.id === DATABASE_ID ? t("projects.map.database") : node.kind === "computer" || node.kind === "gpu" ? t(`projects.map.kinds.${node.kind}`) : node.label;
+	const title = node.id === DATABASE_ID ? t("projects.map.database") : node.kind === "computer" || node.kind === "gpu" || node.kind === "torrent" ? t(`projects.map.kinds.${node.kind}`) : node.label;
 	const facts = node.id === DATABASE_ID ? rows : [detailOf(node, t) ?? t(`projects.map.kinds.${node.kind}`)];
 	const warning = node.isClosed ? t("projects.map.closed") : null;
 

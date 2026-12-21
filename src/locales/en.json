@@ -791,6 +791,7 @@
 			"no-folders": "No folders chosen",
 			"folders-soon": "Arrives with Files",
 			"secret": "Not set",
+			"secret-saved": "Saved · type a new one to replace it",
 			"empty": "The project has no settings."
 		},
 		"logo": {
@@ -894,6 +895,7 @@
 				"network": "Internet: {{target}}",
 				"gpu": "Graphics card",
 				"project": "Project “{{target}}”",
+				"torrent": "Torrents",
 				"computer": "This computer: {{target}}"
 			},
 			"hints": {
@@ -907,6 +909,7 @@
 				"network": "Reach this address on the internet. Every other address stays closed.",
 				"gpu": "Heavy work on the server's graphics card, like upscaling photos and video.",
 				"project": "Call the paths this project opens to neighbours.",
+				"torrent": "Download torrents to the volumes it may use. Others in the swarm see your server's address, and the server shares pieces with them while it downloads.",
 				"computer": "Pages of the project see this about the computer they are open on. It reaches the server only if the project sends it itself."
 			},
 			"note": "The project declares what it needs. Without a permission the feature is simply unavailable to it — the rest keeps working.",
@@ -1038,7 +1041,9 @@
 				"trigger": "trigger",
 				"device": "device",
 				"computer": "this computer",
-				"gpu": "Graphics card"
+				"gpu": "Graphics card",
+				"project": "another project",
+				"torrent": "Torrents"
 			},
 			"edges": {
 				"calls": "calls",
@@ -1144,9 +1149,12 @@
 					"volume": "volume",
 					"remote": "outside storage",
 					"network": "internet",
-					"notify": "app"
+					"notify": "app",
+					"project": "another project",
+					"torrent": "torrent engine"
 				},
 				"answers": {
+					"answer": "answer",
 					"response": "response",
 					"result": "result",
 					"rows": "rows",
@@ -1460,6 +1468,7 @@
 				"useMedia": "Images, video and audio",
 				"gpu": "Graphics card",
 				"projects": "Other projects",
+				"torrents": "Torrents",
 				"journal": "Server journal",
 				"socket": "WebSocket",
 				"useSocket": "WebSocket",
@@ -1483,6 +1492,7 @@
 				"network": "internet address",
 				"gpu": "the graphics card",
 				"project": "another project",
+				"torrent": "torrents",
 				"computer": "this computer"
 			}
 		},

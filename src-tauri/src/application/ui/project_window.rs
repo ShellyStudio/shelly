@@ -95,7 +95,7 @@ pub fn build(app: &AppHandle, id: &str) -> Result<(), String> {
         .map_err(|error| error.to_string())?;
     crate::application::ui::window::browser_defaults::lock(&window);
     apply_titlebar(&window, !remembered.is_titlebar_hidden);
-    if let (Some(path), Some(name)) = (icon_path(app, id).filter(|path| path.exists()), &remembered.name) {
+    if let (Some(path), Some(name)) = (saved_icon(app, id), &remembered.name) {
         apply_icon(&window, &path, id, name);
     }
     #[cfg(windows)]
@@ -111,7 +111,7 @@ pub fn build(app: &AppHandle, id: &str) -> Result<(), String> {
             return;
         }
         if let WindowEvent::Resized(_) = event {
-            if watched.is_maximized().unwrap_or(false) || watched.is_minimized().unwrap_or(false) {
+            if watched.is_maximized().unwrap_or(false) || watched.is_minimized().unwrap_or(false) || watched.is_fullscreen().unwrap_or(false) {
                 return;
             }
             let Ok(scale) = watched.scale_factor() else { return };
@@ -132,7 +132,17 @@ fn apply_titlebar(window: &tauri::WebviewWindow, has_titlebar: bool) {
         let _ = window.set_title_bar_style(style);
     }
     #[cfg(not(target_os = "macos"))]
-    let _ = window.set_decorations(has_titlebar);
+    {
+        if window.is_decorated().map(|is_decorated| is_decorated == has_titlebar).unwrap_or(false) {
+            return;
+        }
+        let was_maximized = window.is_maximized().unwrap_or(false);
+        let _ = window.set_decorations(has_titlebar);
+        if was_maximized {
+            let _ = window.unmaximize();
+            let _ = window.maximize();
+        }
+    }
 }
 
 pub fn set_titlebar(app: &AppHandle, id: &str, has_titlebar: bool) -> Result<(), String> {
@@ -158,8 +168,38 @@ pub fn claim_instance(id: &str) -> bool {
     true
 }
 
-fn icon_path(app: &AppHandle, id: &str) -> Option<PathBuf> {
-    Some(app.state::<AppState>().data_dir.join(ICONS_FOLDER).join(format!("{id}.ico")))
+fn icons_folder(app: &AppHandle) -> PathBuf {
+    app.state::<AppState>().data_dir.join(ICONS_FOLDER)
+}
+
+fn icon_path(app: &AppHandle, id: &str, ico: &[u8]) -> PathBuf {
+    use std::hash::{Hash, Hasher};
+    let mut hasher = std::collections::hash_map::DefaultHasher::new();
+    ico.hash(&mut hasher);
+    icons_folder(app).join(format!("{id}-{:016x}.ico", hasher.finish()))
+}
+
+fn is_icon_of(file: &str, id: &str) -> bool {
+    file == format!("{id}.ico") || (file.starts_with(&format!("{id}-")) && file.ends_with(".ico"))
+}
+
+fn saved_icon(app: &AppHandle, id: &str) -> Option<PathBuf> {
+    let entries = std::fs::read_dir(icons_folder(app)).ok()?;
+    entries.flatten()
+        .filter(|entry| is_icon_of(&entry.file_name().to_string_lossy(), id))
+        .max_by_key(|entry| entry.metadata().and_then(|meta| meta.modified()).ok())
+        .map(|entry| entry.path())
+}
+
+fn remove_icons(app: &AppHandle, id: &str, keep: Option<&Path>) {
+    let Ok(entries) = std::fs::read_dir(icons_folder(app)) else { return };
+    for entry in entries.flatten() {
+        let path = entry.path();
+        let name = entry.file_name().to_string_lossy().to_string();
+        if is_icon_of(&name, id) && Some(path.as_path()) != keep {
+            let _ = std::fs::remove_file(&path);
+        }
+    }
 }
 
 pub fn ico_of(png: &[u8]) -> Option<Vec<u8>> {
@@ -179,14 +219,15 @@ pub fn ico_of(png: &[u8]) -> Option<Vec<u8>> {
     Some(ico)
 }
 
-fn save_icon(app: &AppHandle, id: &str, png: &[u8]) -> Result<PathBuf, String> {
+fn save_icon(app: &AppHandle, id: &str, png: &[u8]) -> Result<(PathBuf, bool), String> {
     let ico = ico_of(png).ok_or_else(|| "invalid-input".to_string())?;
-    let path = icon_path(app, id).ok_or_else(|| "storage".to_string())?;
-    if let Some(folder) = path.parent() {
-        std::fs::create_dir_all(folder).map_err(|error| error.to_string())?;
+    let path = icon_path(app, id, &ico);
+    if path.exists() {
+        return Ok((path, false));
     }
+    std::fs::create_dir_all(icons_folder(app)).map_err(|error| error.to_string())?;
     std::fs::write(&path, ico).map_err(|error| error.to_string())?;
-    Ok(path)
+    Ok((path, true))
 }
 
 #[cfg_attr(not(windows), allow(unused_variables))]
@@ -209,11 +250,15 @@ pub fn set_icon(app: &AppHandle, id: &str, name: &str, png: &[u8]) -> Result<(),
     if name.is_empty() {
         return Err("invalid-input".to_string());
     }
-    let path = save_icon(app, id, png)?;
+    let (path, is_new) = save_icon(app, id, png)?;
     change(app, id, |item| item.name = Some(name.clone()))?;
     if let Some(window) = app.get_webview_window(&label_of(id)) {
         apply_icon(&window, &path, id, &name);
     }
+    if is_new && has_shortcut(app, id) {
+        create_shortcut(app, id, &name, png, None)?;
+    }
+    remove_icons(app, id, Some(&path));
     Ok(())
 }
 
@@ -232,7 +277,7 @@ pub fn create_shortcut(app: &AppHandle, id: &str, name: &str, png: &[u8], size: 
     if !crate::backend::pages::is_project_id(id) {
         return Err("invalid-input".to_string());
     }
-    let icon = save_icon(app, id, png)?;
+    let (icon, _) = save_icon(app, id, png)?;
     let exe = std::env::current_exe().map_err(|error| error.to_string())?;
     let folders = [
         app.path().desktop_dir().ok(),
@@ -249,7 +294,7 @@ pub fn create_shortcut(app: &AppHandle, id: &str, name: &str, png: &[u8], size: 
         shell::write_shortcut(&path, &exe, &format!("{OPEN_ARGUMENT} {id}"), &icon, &app_id(id), name)?;
         made.push(path);
     }
-    remove_shortcut(app, id)?;
+    remove_shortcuts(app, id, &made)?;
     change(app, id, |item| {
         item.shortcuts = made;
         if item.size.is_none() {
@@ -294,7 +339,7 @@ pub fn create_shortcut(app: &AppHandle, id: &str, name: &str, png: &[u8], size: 
     if !crate::backend::pages::is_project_id(id) || ico_of(png).is_none() {
         return Err("invalid-input".to_string());
     }
-    let icon = app.state::<AppState>().data_dir.join(ICONS_FOLDER).join(format!("{id}.png"));
+    let icon = icons_folder(app).join(format!("{id}.png"));
     std::fs::create_dir_all(icon.parent().ok_or("storage")?).map_err(|error| error.to_string())?;
     std::fs::write(&icon, png).map_err(|error| error.to_string())?;
     let exe = launcher_exe()?;
@@ -314,7 +359,7 @@ pub fn create_shortcut(app: &AppHandle, id: &str, name: &str, png: &[u8], size: 
         let _ = std::process::Command::new("gio").args(["set"]).arg(&path).args(["metadata::trusted", "true"]).output();
         made.push(path);
     }
-    remove_shortcut(app, id)?;
+    remove_shortcuts(app, id, &made)?;
     change(app, id, |item| {
         item.shortcuts = made;
         if item.size.is_none() {
@@ -348,7 +393,7 @@ pub fn create_shortcut(app: &AppHandle, id: &str, name: &str, png: &[u8], size: 
     std::fs::write(&launcher, format!("#!/bin/sh\nexec '{exe}' {OPEN_ARGUMENT} {id}\n")).map_err(|error| error.to_string())?;
     std::fs::set_permissions(&launcher, std::fs::Permissions::from_mode(0o755)).map_err(|error| error.to_string())?;
     let _ = std::process::Command::new("touch").arg(&bundle).output();
-    remove_shortcut(app, id)?;
+    remove_shortcuts(app, id, std::slice::from_ref(&bundle))?;
     change(app, id, |item| {
         item.shortcuts = vec![bundle];
         if item.size.is_none() {
@@ -363,8 +408,12 @@ pub fn create_shortcut(_app: &AppHandle, _id: &str, _name: &str, _png: &[u8], _s
 }
 
 pub fn remove_shortcut(app: &AppHandle, id: &str) -> Result<(), String> {
+    remove_shortcuts(app, id, &[])
+}
+
+fn remove_shortcuts(app: &AppHandle, id: &str, keep: &[PathBuf]) -> Result<(), String> {
     let paths = load(app).get(id).map(|item| item.shortcuts.clone()).unwrap_or_default();
-    for path in &paths {
+    for path in paths.iter().filter(|path| !keep.contains(path)) {
         if path.is_dir() && path.extension().map(|extension| extension == "app").unwrap_or(false) {
             let _ = std::fs::remove_dir_all(path);
         } else {
@@ -379,10 +428,8 @@ pub fn forget(app: &AppHandle, id: &str) -> Result<(), String> {
         return Err("invalid-input".to_string());
     }
     remove_shortcut(app, id)?;
-    let icons = app.state::<AppState>().data_dir.join(ICONS_FOLDER);
-    for extension in ["ico", "png"] {
-        let _ = std::fs::remove_file(icons.join(format!("{id}.{extension}")));
-    }
+    remove_icons(app, id, None);
+    let _ = std::fs::remove_file(icons_folder(app).join(format!("{id}.png")));
     let _guard = LOCK.lock().map_err(|_| "storage".to_string())?;
     let mut all = load(app);
     if all.remove(id).is_some() {

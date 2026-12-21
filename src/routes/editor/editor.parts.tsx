@@ -2,9 +2,9 @@ import clsx from "clsx";
 import React, { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { useTranslation } from "react-i18next";
-import { PaperPlusIcon, UploadIcon } from "@/assets/icons/iconly/bold";
+import { ArrowDown2Icon, PaperPlusIcon, UploadIcon } from "@/assets/icons/iconly/bold";
 import { FIND_FILE_SHORTCUT } from "@/constants/shortcut.constant";
-import { ChevronDownIcon, CloseIcon, FolderPlusIcon, LoupeIcon } from "@/assets/icons/custom";
+import { CloseIcon, FolderPlusIcon, LoupeIcon } from "@/assets/icons/custom";
 import { isStringList, useStoredState } from "@/hooks/stored-state.use";
 import editorStyles from "./editor.module.scss";
 import { useLeavingList } from "@/hooks/leaving-list.use";
@@ -376,7 +376,7 @@ const Files: React.FC<{
 											style={indent}
 											onClick={() => setClosed(current => (isClosed ? current.filter(item => item !== row.path) : [...current, row.path]))}
 										>
-											<ChevronDownIcon
+											<ArrowDown2Icon
 												size={12}
 												className={clsx(
 													editorStyles.file__chevron,

@@ -14,10 +14,11 @@ import { Project } from "@/interfaces/projects.interface";
 import { pickLocalized } from "@/utils/format.util";
 import { projectIconPng } from "@/utils/project-icon.util";
 import { ButtonWidget, SkeletonWidget, StyledTextWidget } from "@/widget";
-import { getCurrentWindow } from "@tauri-apps/api/window";
+import { LogicalSize, getCurrentWindow } from "@tauri-apps/api/window";
 
 const IS_MAC = navigator.userAgent.includes("Mac");
 const MAC_INSET = 80;
+const MIN_SIZE_KEY = "shelly.window.min-size";
 
 type Failure = "offline" | "missing" | "signed-out" | "stopped" | "no-page";
 
@@ -79,6 +80,37 @@ export const ProjectWindowRoute: React.FC = () => {
 		}
 		if (project) void projectWindowApi.setTitlebar(id, hasTitlebar);
 	}, [id, failure, project === null, hasTitlebar]);
+
+	const minWidth = project?.window?.minWidth;
+	const minHeight = project?.window?.minHeight;
+
+	useEffect(() => {
+		if (!minWidth || !minHeight) return;
+		const value = `${minWidth}x${minHeight}`;
+		if (sessionStorage.getItem(MIN_SIZE_KEY) === value) return;
+		const current = getCurrentWindow();
+		let isActive = true;
+		let stop: (() => void) | null = null;
+		const apply = async (): Promise<boolean> => {
+			if (await current.isMaximized() || await current.isFullscreen()) return false;
+			await current.setMinSize(new LogicalSize(minWidth, minHeight));
+			sessionStorage.setItem(MIN_SIZE_KEY, value);
+			return true;
+		}
+		void apply().then(isDone => {
+			if (isDone || !isActive) return;
+			return current.onResized(() => void apply().then(isApplied => {
+				if (isApplied) stop?.();
+			}).catch(() => undefined)).then(unlisten => {
+				if (isActive) stop = unlisten;
+				else unlisten();
+			});
+		}).catch(() => undefined);
+		return () => {
+			isActive = false;
+			stop?.();
+		}
+	}, [minWidth, minHeight]);
 
 	const isMaximized = useIsMaximized();
 

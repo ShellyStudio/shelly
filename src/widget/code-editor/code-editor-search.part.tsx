@@ -8,7 +8,8 @@ import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { useTranslation } from "react-i18next";
 import codeEditorStyles from "./code-editor.module.scss";
-import { ChevronDownIcon, CloseIcon } from "@/assets/icons/custom";
+import { CloseIcon } from "@/assets/icons/custom";
+import { ArrowDown2Icon } from "@/assets/icons/iconly/bold";
 import { TooltipWidget } from "@/widget/base-widget/tooltip/tooltip.widget";
 
 export const SHOW_REPLACE = StateEffect.define<null>();
@@ -185,7 +186,7 @@ const SearchPanel: React.FC<{ view: EditorView; replaceRequest: number }> = ({ v
 				)}
 				onClick={() => setIsReplaceOpen(current => !current)}
 			>
-				<ChevronDownIcon size={14} />
+				<ArrowDown2Icon size={14} />
 			</Action>
 			<div className={codeEditorStyles["code-editor-search__rows"]}>
 				<div className={codeEditorStyles["code-editor-search__row"]}>
@@ -264,7 +265,7 @@ const SearchPanel: React.FC<{ view: EditorView; replaceRequest: number }> = ({ v
 						className={codeEditorStyles["code-editor-search__previous"]}
 						onClick={() => findPrevious(view)}
 					>
-						<ChevronDownIcon size={14} />
+						<ArrowDown2Icon size={14} />
 					</Action>
 					<Action
 						label={t("editor.find.next")}
@@ -272,7 +273,7 @@ const SearchPanel: React.FC<{ view: EditorView; replaceRequest: number }> = ({ v
 						isDisabled={!hasMatches}
 						onClick={() => findNext(view)}
 					>
-						<ChevronDownIcon size={14} />
+						<ArrowDown2Icon size={14} />
 					</Action>
 					<Action
 						label={t("editor.find.close")}

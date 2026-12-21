@@ -24,6 +24,8 @@ const NETWORK_TRIES: u32 = 3;
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(15);
 const READ_TIMEOUT: Duration = Duration::from_secs(120);
 const LEASE_LOST: &str = "lease lost";
+const QUEUED_FRAMES: u64 = 8;
+const MAX_SAVERS: u64 = 8;
 
 struct Tool {
     name: &'static str,
@@ -78,7 +80,11 @@ struct Recipe {
     scale: u64,
     fps: String,
     model: String,
-    encode: Vec<String>
+    encode: Vec<String>,
+    #[serde(default)]
+    width: u64,
+    #[serde(default)]
+    height: u64
 }
 
 #[derive(Deserialize, Clone)]
@@ -462,9 +468,10 @@ async fn run_piece(app: &AppHandle, tools: &Tools, helper: &str, piece: &Piece) 
     lease.set_progress(0.05);
     update(app, |status| status.progress = Some(0.05));
     let started = Instant::now();
+    let threads = upscale_threads(recipe.width, recipe.height, processor_threads() / 2, total_memory() / 2);
     let mut upscale = Command::new(&tools.realesrgan);
     upscale.arg("-i").arg(&input).arg("-o").arg(&upscaled).arg("-m").arg(&tools.models)
-        .args(["-n", &recipe.model, "-s", &recipe.scale.to_string(), "-f", "png", "-g", &tools.gpu.to_string()]);
+        .args(["-n", &recipe.model, "-s", &recipe.scale.to_string(), "-f", "png", "-g", &tools.gpu.to_string(), "-j", &threads]);
     let watched = (upscaled.clone(), frames, app.clone(), started);
     run(upscale, &lease, Some(watched)).await?;
     if count_files(&upscaled).await < frames {
@@ -486,6 +493,23 @@ async fn run_piece(app: &AppHandle, tools: &Tools, helper: &str, piece: &Piece) 
         "late" => Ok(false),
         _ => Err("the server did not accept the piece".into())
     }
+}
+
+fn processor_threads() -> u64 {
+    std::thread::available_parallelism().map(|count| count.get() as u64).unwrap_or(2)
+}
+
+fn total_memory() -> u64 {
+    let mut system = sysinfo::System::new();
+    system.refresh_memory();
+    system.total_memory()
+}
+
+fn upscale_threads(width: u64, height: u64, threads: u64, memory: u64) -> String {
+    let frame = width.saturating_mul(height).saturating_mul(3).max(1);
+    let by_memory = (memory / 2).saturating_sub(frame.saturating_mul(QUEUED_FRAMES)) / frame.saturating_mul(2);
+    let savers = threads.min(by_memory).clamp(2, MAX_SAVERS);
+    format!("{}:2:{savers}", if threads >= 4 { 2 } else { 1 })
 }
 
 async fn count_files(folder: &Path) -> u64 {
@@ -832,5 +856,16 @@ mod tests {
         let cards = gpus_of("[0 Intel(R) UHD Graphics 770]  queueC=0[1]\n[1 NVIDIA GeForce RTX 3050 Laptop GPU]  queueC=2[8]");
         let chosen = cards.iter().find(|(_, name)| !INTEGRATED.iter().any(|word| name.to_lowercase().contains(word))).cloned();
         assert_eq!(chosen, Some((1, "NVIDIA GeForce RTX 3050 Laptop GPU".to_string())));
+    }
+
+    #[test]
+    fn picks_the_upscaling_threads() {
+        let gibibyte = 1024 * 1024 * 1024;
+        assert_eq!(upscale_threads(3840, 2160, 12, 16 * gibibyte), "2:2:8");
+        assert_eq!(upscale_threads(3840, 2160, 3, 4 * gibibyte), "1:2:3");
+        assert_eq!(upscale_threads(7680, 4320, 8, 4 * gibibyte), "2:2:6");
+        assert_eq!(upscale_threads(7680, 4320, 8, 2 * gibibyte), "2:2:2");
+        assert_eq!(upscale_threads(0, 0, 1, 2 * gibibyte), "1:2:2");
+        assert_eq!(upscale_threads(u64::MAX, u64::MAX, 8, gibibyte), "2:2:2");
     }
 }

@@ -1,7 +1,8 @@
 import clsx from "clsx";
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ChevronDownIcon, ExternalIcon, PlusIcon } from "@/assets/icons/custom";
+import { ExternalIcon, PlusIcon } from "@/assets/icons/custom";
+import { ArrowDown2Icon } from "@/assets/icons/iconly/bold";
 import projectsStyles from "../projects.module.scss";
 import { useLeavingList } from "@/hooks/leaving-list.use";
 import { Project, ProjectDomain, ProjectEndpoint, ProjectPermission } from "@/interfaces/projects.interface";
@@ -85,7 +86,7 @@ export const Code: React.FC<{ project: Project; isConverting: boolean; onOpen: (
 									style={indent}
 									onClick={() => setClosed(current => (isClosed ? current.filter(item => item !== row.path) : [...current, row.path]))}
 								>
-									<ChevronDownIcon
+									<ArrowDown2Icon
 										size={12}
 										className={clsx(
 											projectsStyles.tree__chevron,

@@ -52,6 +52,12 @@ export const Interface: React.FC<{
 		void projectWindowApi.hasShortcut(project.id).then(setHasShortcut);
 	}, [project.id, ownWindow]);
 
+	useEffect(() => {
+		if (!hasShortcut) return;
+		const name = pickLocalized(project.name, i18n.language);
+		void projectIconPng(project).catch(() => null).then(png => png && projectWindowApi.setIcon(project.id, name, png));
+	}, [hasShortcut, project.id, project.customLogo, project.siteLogo, project.icon]);
+
 	const toggleShortcut = () => {
 		setIsShortcutBusy(true);
 		const name = pickLocalized(project.name, i18n.language);

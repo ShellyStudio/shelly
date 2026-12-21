@@ -172,7 +172,7 @@ const SDK_GROUPS: { key: SdkDocGroupKey; hint: string; module: SdkModule }[] = [
 const CONFIG_ORDER = ["project", "permissions", "settings", "ui", "widgets"];
 
 const SECTION_ORDER = [
-	"settings", "api", "storage", "volume", "media", "http", "request", "live", "socket", "jobs", "gpu", "journal", "database", "store",
+	"settings", "api", "storage", "volume", "media", "http", "request", "live", "socket", "jobs", "gpu", "torrents", "journal", "database", "store",
 	"devices", "server", "projects", "notifications", "project", "app", "log", "useApi", "useLive", "useSocket", "useMedia", "useAppTheme"
 ];
 

@@ -19,6 +19,7 @@ import { Projects } from "@/routes/projects/projects.parts";
 import { ActionsWidget, ButtonWidget, CardWidget, CrossfadeWidget, InputFloatingWidget, NoticeWidget, PopupWidget, RevealWidget, SegmentedControlWidget, SkeletonRevealOnceWidget, SkeletonWidget, SwapWidget, TagWidget } from "@/widget";
 import { errorMessage } from "@/utils/api-error.util";
 import { pickLocalized } from "@/utils/format.util";
+import { forgetStorage } from "@/utils/page-storage.util";
 import { projectInterface } from "@/utils/project-code.util";
 import { hasErrors, isSame } from "@/utils/project-settings.util";
 
@@ -270,6 +271,7 @@ export const ProjectsRoute: React.FC = () => {
 		try {
 			await projectsApi.remove(project.id);
 			void projectWindowApi.forget(project.id);
+			forgetStorage(project.id);
 			setData(current => current && { ...current, projects: current.projects.filter(item => item.id !== project.id) });
 			setProject(null);
 			setIsDeleting(false);
@@ -466,8 +468,14 @@ export const ProjectsRoute: React.FC = () => {
 																field={field}
 																value={draft[field.key]}
 																volumes={data.volumes}
+																isSecretSaved={project.savedSecrets?.includes(field.key) ?? false}
 																onChange={value => {
 																	setIsSaved(false);
+																	if (field.kind === "secret" && value === "") {
+																		const { [field.key]: _cleared, ...rest } = draft;
+																		setDraft(rest);
+																		return;
+																	}
 																	setDraft({ ...draft, [field.key]: value });
 																}}
 															/>

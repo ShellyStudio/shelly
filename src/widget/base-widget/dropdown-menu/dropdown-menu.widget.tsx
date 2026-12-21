@@ -1,7 +1,8 @@
 import clsx from "clsx";
 import React, { forwardRef } from "react";
 import { createPortal } from "react-dom";
-import { CheckIcon, ChevronDownIcon } from "@/assets/icons/custom";
+import { CheckIcon } from "@/assets/icons/custom";
+import { ArrowDown2Icon } from "@/assets/icons/iconly/bold";
 import dropdownMenuStyles from "./dropdown-menu.module.scss";
 import { useDropdownMenu } from "@/hooks/base-widget/dropdown-menu.use";
 import { DropdownMenuHandle, DropdownMenuWidgetProps } from "@/interfaces/base-widgets.interface";
@@ -48,7 +49,7 @@ export const DropdownMenuWidget = React.memo(forwardRef<DropdownMenuHandle, Drop
 				>
 					{trigger}
 					{variant === "control" && (
-						<ChevronDownIcon
+						<ArrowDown2Icon
 							size={18}
 							className={clsx(
 								dropdownMenuStyles["dropdown-menu-widget__arrow"],

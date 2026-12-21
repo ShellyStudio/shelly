@@ -1,7 +1,7 @@
 import clsx from "clsx";
 import React from "react";
-import { ArrowLeft2Icon, ArrowRight2Icon } from "@/assets/icons/iconly/bold";
 import paginationStyles from "./pagination.module.scss";
+import { ArrowLeft2Icon, ArrowRight2Icon } from "@/assets/icons/iconly/bold";
 import { useWholePixelWidth } from "@/hooks/whole-pixel-width.use";
 import { PaginationWidgetProps } from "@/interfaces/base-widgets.interface";
 import { ButtonIconWidget } from "@/widget/base-widget/button/button.widget";

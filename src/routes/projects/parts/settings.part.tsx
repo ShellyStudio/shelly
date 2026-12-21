@@ -8,8 +8,8 @@ import { hasErrors, numberError } from "@/utils/project-settings.util";
 import { errorMessage } from "@/utils/api-error.util";
 import { Empty, SETTINGS_EXAMPLE, Schema } from "@/routes/projects/parts/common.parts";
 
-export const Field: React.FC<{ field: SettingField; value: SettingValue | undefined; volumes: string[]; onChange: (value: SettingValue) => void }> = ({
-	field, value, volumes, onChange
+export const Field: React.FC<{ field: SettingField; value: SettingValue | undefined; volumes: string[]; isSecretSaved?: boolean; onChange: (value: SettingValue) => void }> = ({
+	field, value, volumes, isSecretSaved = false, onChange
 }) => {
 	const { t, i18n } = useTranslation();
 	const language = i18n.language;
@@ -93,7 +93,7 @@ export const Field: React.FC<{ field: SettingField; value: SettingValue | undefi
 						isFloating={false}
 						name={field.key}
 						autoComplete="off"
-						placeholder={t("projects.settings.secret")}
+						placeholder={t(isSecretSaved ? "projects.settings.secret-saved" : "projects.settings.secret")}
 						value={String(value ?? "")}
 						onChange={event => onChange(event.target.value)}
 					/>

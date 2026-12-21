@@ -97,7 +97,7 @@ export const deployMock = (version: string, changes: ProjectFileChange[], now = 
 }
 
 const ALLOW_CALLS: Record<PermissionKind, string> = {
-	volume: "volume", remote: "remote", device: "device", public: "public", domain: "domain", jobs: "jobs", notify: "notifications", network: "network", gpu: "gpu", project: "project", computer: "computer"
+	volume: "volume", remote: "remote", device: "device", public: "public", domain: "domain", jobs: "jobs", notify: "notifications", network: "network", gpu: "gpu", project: "project", torrent: "torrent", computer: "computer"
 }
 
 const permissionsSourceOf = (permissions: ProjectPermission[]): string => (
@@ -105,7 +105,7 @@ const permissionsSourceOf = (permissions: ProjectPermission[]): string => (
 );
 
 const TOML_LISTS: [PermissionKind, string][] = [["network", "network"], ["volume", "volumes"], ["remote", "remotes"], ["device", "devices"], ["project", "projects"], ["computer", "computer"]];
-const TOML_FLAGS: [PermissionKind, string][] = [["public", "public"], ["domain", "domain"], ["jobs", "jobs"], ["notify", "notifications"], ["gpu", "gpu"]];
+const TOML_FLAGS: [PermissionKind, string][] = [["public", "public"], ["domain", "domain"], ["jobs", "jobs"], ["notify", "notifications"], ["gpu", "gpu"], ["torrent", "torrents"]];
 const LEGACY_MOCKS = ["music"];
 const PYTHON_MOCKS = ["notes"];
 const FAILING_MOCKS = ["notes"];

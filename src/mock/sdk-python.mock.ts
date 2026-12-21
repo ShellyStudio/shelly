@@ -19,6 +19,38 @@ const device = (name: string, signature: string, example: string): [string, Pyth
 
 export const PYTHON_DOCS: Record<string, PythonDoc> = {
 	"http.get": route("get"),
+	"torrents.add": {
+		signature: "torrents.add(volume: Volume | str, magnet: str | None = None, file: bytes | None = None, folder: str = \"/\") -> dict",
+		example: "torrent = torrents.add(\"tank/films\", magnet=request.body[\"magnet\"], folder=\"/new\")"
+	},
+	"torrents.list": {
+		signature: "torrents.list() -> list[dict]",
+		example: "downloads = torrents.list()"
+	},
+	"torrents.get": {
+		signature: "torrents.get(id: str) -> dict",
+		example: "torrent = torrents.get(id)"
+	},
+	"torrents.choose": {
+		signature: "torrents.choose(id: str, files: list[int]) -> dict",
+		example: "torrents.choose(torrent[\"id\"], [file[\"index\"] for file in torrent[\"files\"] if file[\"path\"].endswith(\".mkv\")])"
+	},
+	"torrents.pause": {
+		signature: "torrents.pause(id: str) -> dict",
+		example: "torrents.pause(id)"
+	},
+	"torrents.resume": {
+		signature: "torrents.resume(id: str) -> dict",
+		example: "torrents.resume(id)"
+	},
+	"torrents.remove": {
+		signature: "torrents.remove(id: str) -> None",
+		example: "torrents.remove(id)"
+	},
+	"projects.call": {
+		signature: "projects.call(id: str, path: str, method: str = \"GET\", body: Any = None) -> Any",
+		example: "rate = projects.call(\"currency\", \"/rate?from=EUR&to=UAH\")[\"rate\"]\ndatabase.run(\"UPDATE expenses SET uah = amount * ? WHERE currency = 'EUR'\", rate)"
+	},
 	"http.post": route("post"),
 	"http.put": route("put"),
 	"http.delete": route("delete"),
@@ -61,7 +93,8 @@ export const PYTHON_DOCS: Record<string, PythonDoc> = {
 	...Object.fromEntries([
 		volume("list", "(path: str = \"/\") -> list[dict]", "entries = files.list(\"/photos\")"),
 		volume("read", "(path: str) -> bytes", "text = files.read(\"notes/todo.txt\").decode(\"utf-8\")"),
-		volume("write", "(path: str, data: bytes | str) -> None", "files.write(\"inbox/photo.jpg\", request.raw_body)"),
+		volume("write", "(path: str, data: bytes | str, at: int | None = None) -> None", "files.write(\"inbox/photo.jpg\", request.raw_body)"),
+		volume("receive", "(request: Request, path: str) -> dict", "@http.post(\"/upload\")\ndef upload(request):\n    name = request.query[\"name\"]\n    result = files.receive(request, f\".uploads/{name}\")\n    if result[\"is_done\"]:\n        files.move(f\".uploads/{name}\", f\"inbox/{name}\")\n    return result"),
 		volume("move", "(source: str, target: str) -> None", "files.move(\"inbox/photo.jpg\", \"2026/11/photo.jpg\")"),
 		volume("remove", "(path: str) -> None", "files.remove(\"inbox/old.jpg\")"),
 		volume("info", "(path: str) -> dict | None", "entry = files.info(\"photos/cat.jpg\")\nif entry:\n    log.info(f\"{entry['size']} bytes\")"),
@@ -117,6 +150,14 @@ export const PYTHON_DOCS: Record<string, PythonDoc> = {
 	"gpu.run": {
 		signature: "gpu.run(image: str, command: list[str], volumes: list[Volume | str] | None = None, card: str | None = None, timeout: str | None = None, on_output: Callable[[str], None] | None = None) -> dict",
 		example: "result = gpu.run(\n    \"ghcr.io/example/restore-faces:1\",\n    [\"restore\", \"/volumes/tank-photos/old\"],\n    volumes=[photos],\n    on_output=log.info,\n)"
+	},
+	"media.info": {
+		signature: "media.info(source: dict) -> dict | None",
+		example: "info = media.info({\"volume\": movies, \"path\": \"Dune.mkv\"})\nif info and info[\"height\"] >= 2160:\n    database.run(\"UPDATE movies SET is_4k = 1 WHERE path = ?\", \"Dune.mkv\")"
+	},
+	"media.thumbnail": {
+		signature: "media.thumbnail(source: dict, size: int = 480) -> bytes | None",
+		example: "image = media.thumbnail({\"volume\": movies, \"path\": request.query[\"path\"]}, size=1280)\nif image is None:\n    raise http.error(404)\nreturn http.respond(headers={\"content-type\": \"image/jpeg\"}, body=image)"
 	},
 	"gpu.models": {
 		signature: "gpu.models() -> list[dict]",

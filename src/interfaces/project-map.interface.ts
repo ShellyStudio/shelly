@@ -1,4 +1,4 @@
-export type MapNodeKind = "page" | "widget" | "site" | "endpoint" | "job" | "trigger" | "table" | "store" | "volume" | "remote" | "network" | "notify" | "device" | "computer" | "gpu";
+export type MapNodeKind = "page" | "widget" | "site" | "endpoint" | "job" | "trigger" | "table" | "store" | "volume" | "remote" | "network" | "notify" | "device" | "computer" | "gpu" | "project" | "torrent";
 export type MapEdgeKind = "calls" | "reads" | "writes" | "sends";
 
 export interface MapNode {
@@ -95,7 +95,7 @@ export interface ProjectModules {
 	links: ModuleLink[];
 }
 
-export type FlowActorKind = "page" | "site" | "client" | "schedule" | "handler" | "database" | "store" | "volume" | "remote" | "network" | "notify";
+export type FlowActorKind = "page" | "site" | "client" | "schedule" | "handler" | "database" | "store" | "volume" | "remote" | "network" | "notify" | "project" | "torrent";
 export type FlowStepKind = "calls" | "reads" | "writes" | "sends" | "back" | "error";
 export type FlowBlockKind = "opt" | "loop" | "transaction";
 

@@ -2,9 +2,11 @@ import React, { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { mediaApi, pageMediaOf } from "@/api/media.api";
 import { projectsApi } from "@/api/projects.api";
+import { windowApi } from "@/api/window.api";
 import { useAppliedTheme } from "@/hooks/applied-theme.use";
 import { useComputerFeed } from "@/hooks/computer-feed.use";
 import { useRealtimeEvent } from "@/hooks/realtime/realtime-event.use";
+import { answerStorage, storageAskOf } from "@/utils/page-storage.util";
 
 export type ProjectPageToastTone = "neutral" | "success" | "warning";
 
@@ -53,6 +55,22 @@ export const useProjectPage = (project: string | null, frameRef: Frame, { isEnab
 	useComputerFeed(project, frameRef);
 
 	useEffect(() => {
+		let isFullscreen = false;
+		let change = Promise.resolve(false);
+		const onChange = () => {
+			const isFrame = !!frameRef.current && document.fullscreenElement === frameRef.current;
+			if (isFrame === isFullscreen) return;
+			isFullscreen = isFrame;
+			change = change.then(wasMaximized => (isFrame ? windowApi.enterFullscreen() : windowApi.leaveFullscreen(wasMaximized).then(() => false))).catch(() => false);
+		}
+		document.addEventListener("fullscreenchange", onChange);
+		return () => {
+			document.removeEventListener("fullscreenchange", onChange);
+			if (isFullscreen) change = change.then(wasMaximized => windowApi.leaveFullscreen(wasMaximized).then(() => false)).catch(() => false);
+		}
+	}, [frameRef]);
+
+	useEffect(() => {
 		if (!project || !isEnabled) return;
 		let isActive = true;
 		let value: string | null = null;
@@ -73,6 +91,11 @@ export const useProjectPage = (project: string | null, frameRef: Frame, { isEnab
 	useEffect(() => {
 		post(frameRef, { type: "shelly:app", theme, language });
 	}, [theme, language]);
+
+	useEffect(() => {
+		if (!url) return;
+		return windowApi.onVisibilityChange(isVisible => post(frameRef, { type: "shelly:visibility", isVisible }));
+	}, [frameRef, url]);
 
 	useEffect(() => {
 		if (!project) return;
@@ -112,8 +135,15 @@ export const useProjectPage = (project: string | null, frameRef: Frame, { isEnab
 	useEffect(() => {
 		const onMessage = (event: MessageEvent) => {
 			if (!frameRef.current || event.source !== frameRef.current.contentWindow) return;
-			const data = event.data as { type?: unknown; text?: unknown; tone?: unknown; info?: unknown } | null;
+			const data = event.data as { type?: unknown; text?: unknown; tone?: unknown; info?: unknown; id?: unknown; action?: unknown; key?: unknown; value?: unknown } | null;
 			const target = targetRef.current;
+			if (data?.type === "shelly:storage") {
+				const source = event.source as Window | null;
+				const ask = storageAskOf(data);
+				const answer = !target.project ? { error: "storage-closed" } : ask ? answerStorage(target.project, ask) : { error: "storage-key" }
+				source?.postMessage({ type: "shelly:storage-result", id: data.id, ...answer }, "*");
+				return;
+			}
 			if (data?.type === "shelly:playing") {
 				if (target.project) mediaApi.setShelly(target.mediaSlot, target.project, pageMediaOf(data.info));
 				return;

@@ -60,7 +60,7 @@ pub fn streaming_client() -> &'static reqwest::Client {
 pub async fn send(origin: &str, method: Method, path: &str, token: Option<&str>, body: Option<&Value>) -> Result<Value, ApiError> {
     let mut request = client().request(method, format!("{origin}/api{path}"));
     let route = path.split('?').next().unwrap_or_default();
-    if ["/deploy", "/running", "/restart", "/terminal", "/pull", "/push", "/project-imports"].iter().any(|ending| route.ends_with(ending)) {
+    if ["/deploy", "/running", "/restart", "/terminal", "/pull", "/push", "/project-imports", "/project-imports/folder"].iter().any(|ending| route.ends_with(ending)) {
         request = request.timeout(DEPLOY_TIMEOUT);
     }
     if let Some(token) = token {

@@ -65,6 +65,7 @@ const ActorHead: React.FC<{ actor: FlowActor; left: number }> = ({ actor, left }
 		: actor.kind === "notify" ? t("projects.map.kinds.notify")
 		: actor.kind === "client" ? t("projects.map.flows.client")
 		: actor.kind === "site" ? t("projects.map.kinds.site")
+		: actor.kind === "torrent" ? t("projects.map.kinds.torrent")
 		: actor.label;
 	const note = actor.kind === "schedule" ? actor.label : t(`projects.map.flows.actors.${actor.kind}`);
 	const title = actor.kind === "schedule" ? t("projects.map.flows.schedule") : label;

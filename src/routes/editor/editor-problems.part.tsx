@@ -3,7 +3,7 @@ import React, { useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { useTranslation } from "react-i18next";
 import editorStyles from "./editor.module.scss";
-import { ChevronDownIcon } from "@/assets/icons/custom";
+import { ArrowDown2Icon } from "@/assets/icons/iconly/bold";
 import { DropdownMenuHandle } from "@/interfaces/base-widgets.interface";
 import { TypeProblem } from "@/interfaces/typescript.interface";
 import { fileIconOf } from "@/utils/file-icon.util";
@@ -45,7 +45,7 @@ const Group: React.FC<{
 				onClick={() => setIsOpen(current => !current)}
 				onContextMenu={event => onMenu(event, { kind: "file", path })}
 			>
-				<ChevronDownIcon
+				<ArrowDown2Icon
 					size={14}
 					className={clsx(
 						editorStyles.problems__chevron,

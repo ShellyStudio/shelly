@@ -11,7 +11,7 @@ export const MapChangesList: React.FC<{ map: ProjectMap; changes: MapChanges; on
 	const { t } = useTranslation();
 	const nameOf = (node: MapNode | null): string => {
 		if (!node) return "…";
-		if (node.kind === "site" || node.kind === "notify" || node.kind === "computer") return t(`projects.map.kinds.${node.kind}`);
+		if (node.kind === "site" || node.kind === "notify" || node.kind === "computer" || node.kind === "gpu" || node.kind === "torrent") return t(`projects.map.kinds.${node.kind}`);
 		return node.label;
 	}
 

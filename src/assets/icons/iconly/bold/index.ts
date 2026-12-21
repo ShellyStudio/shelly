@@ -1,3 +1,4 @@
+export * from "@/assets/icons/iconly/bold/icons/arrow-down-2.icon";
 export * from "@/assets/icons/iconly/bold/icons/arrow-left-2.icon";
 export * from "@/assets/icons/iconly/bold/icons/arrow-right-2.icon";
 export * from "@/assets/icons/iconly/bold/icons/camera.icon";

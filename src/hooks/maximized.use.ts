@@ -5,6 +5,5 @@ export const useIsMaximized = (): boolean => {
 	const [isMaximized, setIsMaximized] = useState(false);
 
 	useEffect(() => windowApi.onMaximizeChange(setIsMaximized), []);
-
 	return isMaximized;
 }
