@@ -183,6 +183,18 @@ const DOCS: Doc[] = [
 		en: "Lets the project open in its own window of the Shelly app, with its icon, its name and its own taskbar button and without the Shelly menu, so it looks like a separate program. titlebar = false hides the system title bar, and the page draws its own with app.window; true by default. On the Interface tab the owner opens the window and makes a shortcut — on the desktop and in Start on Windows, in Applications on a Mac, in the app menu on Linux — which opens it even when Shelly is closed. When the site is public, Chrome and Edge also offer to install it as an app on a computer or a phone, with the same name and icon. window = true takes 1100 × 720; sides are 320–3840. minWidth and minHeight keep the window from getting smaller, 60% of the size by default. Sign-in and permissions stay the same.",
 		ru: "Позволяет открыть проект в собственном окне приложения Shelly — со своим значком, названием и кнопкой в панели задач, без меню Shelly, поэтому он выглядит как отдельная программа. titlebar = false убирает системный заголовок окна, и страница рисует свой через app.window; по умолчанию true. На вкладке «Интерфейс» владелец открывает окно и делает ярлык — на рабочем столе и в «Пуске» на Windows, в «Программах» на Mac, в меню приложений на Linux: он открывает окно, даже когда Shelly закрыт. Если сайт публичный, Chrome и Edge ещё и предлагают установить его как приложение на компьютер или телефон, с тем же названием и значком. window = true — это 1100 × 720; стороны от 320 до 3840. minWidth и minHeight не дают окну стать меньше, по умолчанию 60% от размера. Вход и разрешения те же."
 	}, "window = { width = 1100, height = 720, titlebar = false }"),
+	{
+		module: "shelly.toml",
+		name: "site.index",
+		signature: "index = true",
+		summary: {
+			en: "Lets search engines into the public site. Without it every answer carries noindex and robots.txt closes the whole site, so a personal project never shows up in search. Pages for search engines come from http.page and http.sitemap.",
+			ru: "Пускает поисковики на публичный сайт. Без этого каждый ответ идёт с noindex, а robots.txt закрывает весь сайт — личный проект никогда не попадёт в поиск. Страницы для поисковиков дают http.page и http.sitemap."
+		},
+		parameters: [],
+		permission: null,
+		example: "[site]\nindex = true"
+	},
 	ui("tv", "tv = \"tv/index.html\"", {
 		en: "A separate page for a TV: big, without a mouse, moved around with the arrows of the remote. It opens in the TV's browser or on a Chromecast through device.show; the page gets the remote's buttons from app.on(\"key\").",
 		ru: "Отдельная страница для телевизора: крупная, без мыши, управляется стрелками пульта. Открывается во встроенном браузере телевизора или на Chromecast через device.show; кнопки пульта страница получает из app.on(\"key\")."
@@ -385,6 +397,31 @@ const DOCS: Doc[] = [
 		],
 		permission: null,
 		example: "const room = new Set<Socket>();\n\nhttp.socket(\"/chat\", socket => {\n\troom.add(socket);\n\tsocket.on(\"say\", text => room.forEach(other => other.send(\"said\", text)));\n\tsocket.onClose(() => room.delete(socket));\n});"
+	},
+	{
+		name: "http.page",
+		signature: "http.page(path: string, handler: (request: Request) => Page | Promise<Page>): void",
+		summary: {
+			en: "Answers an address of the public site for search engines and link previews. Without html the page stays the usual interface, and Shelly puts title, description and image into its <head> as <title>, the description and og: and twitter: tags. With html the address gets that HTML (Shelly adds the <head>); it goes out as written, so escape what comes from users. cache like \"10m\", \"1h\" or \"1d\" lets the browser and Cloudflare keep the answer. http.error(404) gives a not found page that search engines skip. A file built into the page wins; if the handler fails or takes over 5 seconds, the usual index.html goes out. /api, /media and /__shelly cannot be pages. Search engines see the site only with [site] index = true.",
+			ru: "Отвечает на адрес публичного сайта для поисковиков и превью ссылок. Без html страница остаётся обычным интерфейсом, а Shelly вставляет title, description и image в её <head>: <title>, описание и теги og: и twitter:. С html адрес отдаёт этот HTML (<head> Shelly добавит сам); он уходит как есть, поэтому экранируйте то, что пришло от пользователей. cache вида \"10m\", \"1h\" или \"1d\" позволяет браузеру и Cloudflare хранить ответ. http.error(404) даёт страницу «не найдено», которую поисковики пропускают. Готовый файл сборки важнее; если обработчик упал или думает дольше 5 секунд, уходит обычный index.html. /api, /media и /__shelly занять нельзя. Поисковики видят сайт только с [site] index = true."
+		},
+		parameters: [
+			{ name: "path", text: { en: "The address, like /movies/:id; :id comes in request.params.", ru: "Адрес, например /movies/:id; :id приходит в request.params." } },
+			{ name: "handler", text: { en: "Returns { title, description, image, html, cache, status }; every field is optional.", ru: "Возвращает { title, description, image, html, cache, status }; все поля необязательны." } }
+		],
+		permission: null,
+		example: "http.page(\"/movies/:id\", async request => {\n\tconst movie = await database.get(\"SELECT * FROM movies WHERE id = ?\", request.params.id);\n\tif (!movie) throw http.error(404);\n\treturn { title: movie.title, description: movie.overview, image: `/media/posters/${movie.id}.jpg`, cache: \"10m\" };\n});"
+	},
+	{
+		name: "http.sitemap",
+		signature: "http.sitemap(handler: () => SitemapEntry[] | Promise<SitemapEntry[]>): void",
+		summary: {
+			en: "Gives /sitemap.xml from the project's data, up to 50 000 addresses, and adds its line to /robots.txt. Every entry is { path, updatedAt }. A ui/robots.txt of your own is used instead and gets the Sitemap line if it has none. Works only with [site] index = true.",
+			ru: "Отдаёт /sitemap.xml из данных проекта, до 50 000 адресов, и добавляет его строку в /robots.txt. Каждая запись — { path, updatedAt }. Свой ui/robots.txt важнее и получает строку Sitemap, если её нет. Работает только с [site] index = true."
+		},
+		parameters: [{ name: "handler", text: { en: "Returns the list of addresses; a plain string works as { path }.", ru: "Возвращает список адресов; обычная строка — то же, что { path }." } }],
+		permission: null,
+		example: "http.sitemap(async () => (await database.all(\"SELECT id, updated_at FROM movies\"))\n\t.map(movie => ({ path: `/movies/${movie.id}`, updatedAt: movie.updated_at })));"
 	},
 	{
 		name: "jobs.every",

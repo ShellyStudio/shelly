@@ -58,6 +58,14 @@ export const PYTHON_DOCS: Record<string, PythonDoc> = {
 		signature: "@http.socket(path: str)\ndef handler(socket: Socket) -> None",
 		example: "room = set()\n\n\n@http.socket(\"/chat\")\ndef chat(socket):\n    room.add(socket)\n\n    @socket.on(\"say\")\n    def say(text):\n        for other in room:\n            other.send(\"said\", text)\n\n    socket.on_close(lambda: room.discard(socket))"
 	},
+	"http.page": {
+		signature: "@http.page(path: str)\ndef handler(request: Request) -> dict",
+		example: "@http.page(\"/movies/:id\")\ndef movie(request):\n    movie = database.get(\"SELECT * FROM movies WHERE id = ?\", request.params[\"id\"])\n    if not movie:\n        raise http.error(404)\n    return {\"title\": movie[\"title\"], \"description\": movie[\"overview\"], \"cache\": \"10m\"}"
+	},
+	"http.sitemap": {
+		signature: "@http.sitemap\ndef handler() -> list[dict]",
+		example: "@http.sitemap\ndef sitemap():\n    return [{\"path\": f\"/movies/{row['id']}\", \"updated_at\": row[\"updated_at\"]} for row in database.all(\"SELECT id, updated_at FROM movies\")]"
+	},
 	"http.error": {
 		signature: "http.error(status: int, text: str | None = None) -> HttpError",
 		example: "if note is None:\n    raise http.error(404, \"no such note\")"

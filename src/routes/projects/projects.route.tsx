@@ -445,6 +445,12 @@ export const ProjectsRoute: React.FC = () => {
 											onChange={edge => update({ edge })}
 										/>
 									)}
+									{tab === "domains" && (
+										<Projects.Seo
+											project={project}
+											onEdge={edge => update({ edge })}
+										/>
+									)}
 									{tab === "logs" && <Projects.Logs logs={project.logs} />}
 									{tab === "permissions" && (
 										<Projects.Permissions

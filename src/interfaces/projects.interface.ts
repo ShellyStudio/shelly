@@ -87,6 +87,36 @@ export interface ProjectEdge {
 	problem: ProjectEdgeProblem | null;
 }
 
+export interface ProjectSeoPage {
+	path: string;
+	kind: "preview" | "page" | null;
+	cache: number | null;
+	requests: number;
+	errors: number;
+	averageMs: number | null;
+}
+
+export interface ProjectSeo {
+	isIndexed: boolean;
+	pages: ProjectSeoPage[];
+	hasSitemap: boolean;
+	sitemapCount: number | null;
+}
+
+export type SeoWarning = "no-page" | "no-title" | "long-description" | "no-description" | "no-image" | "noindex";
+
+export interface SeoPreview {
+	url: string;
+	status: number;
+	ms: number;
+	title: string | null;
+	description: string | null;
+	image: string | null;
+	isProjectPage: boolean;
+	isNoindex: boolean;
+	warnings: SeoWarning[];
+}
+
 export type LogLevel = "info" | "warning" | "error";
 
 export interface ProjectLog {

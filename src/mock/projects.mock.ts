@@ -1,6 +1,6 @@
 import {
 	DnsRecord, LogLevel, PermissionKind, Project, ProjectDeploy, ProjectDomain, ProjectEdge,
-	ProjectEndpoint, ProjectFile, ProjectFileChange, ProjectLog, ProjectPermission, Projects, SettingField
+	ProjectEndpoint, ProjectFile, ProjectFileChange, ProjectLog, ProjectPermission, Projects, ProjectSeo, SeoPreview, SettingField
 } from "@/interfaces/projects.interface";
 
 type MockProject = Omit<Project, "language" | "configFile" | "iconPath" | "isFailing">;
@@ -35,6 +35,33 @@ export const projectMock = (id: string): Project => {
 }
 
 export const edgeMock = (isOn: boolean): ProjectEdge | null => (isOn ? { state: "live", version: "3f9a1c2d4e5f6a7b", files: 128, bytes: 4_404_019, deployedAt: Date.now(), problem: null } : null);
+
+export const seoMock = (id: string): ProjectSeo => (id === "files" ? {
+	isIndexed: true,
+	pages: [
+		{ path: "/movies/:id", kind: "preview", cache: 600, requests: 1284, errors: 3, averageMs: 38 },
+		{ path: "/blog/:slug", kind: "page", cache: 3600, requests: 96, errors: 0, averageMs: 12 }
+	],
+	hasSitemap: true,
+	sitemapCount: 2340
+} : { isIndexed: false, pages: [], hasSitemap: false, sitemapCount: null });
+
+export const seoPreviewMock = (path: string): SeoPreview => {
+	if (!path.startsWith("/")) throw { status: 400, code: "invalid-input", details: { fields: ["path"] } }
+	const movie = /^\/movies\/([^/?]+)/.exec(path);
+	if (!movie) return { url: `https://files.example.com${path}`, status: 200, ms: 4, title: "Кинотеатр", description: null, image: null, isProjectPage: false, isNoindex: false, warnings: ["no-page", "no-description", "no-image"] }
+	return {
+		url: `https://files.example.com${path}`,
+		status: 200,
+		ms: 38,
+		title: "Дюна: Часть вторая",
+		description: "Пол Атрейдес объединяется с Чани и фрименами, чтобы отомстить заговорщикам, уничтожившим его семью.",
+		image: null,
+		isProjectPage: true,
+		isNoindex: false,
+		warnings: ["no-image"]
+	}
+}
 
 export const domainMock = (name: string, now = Date.now()): ProjectDomain => {
 	if (name.includes("taken")) throw { status: 409, code: "domain-taken", details: {} }

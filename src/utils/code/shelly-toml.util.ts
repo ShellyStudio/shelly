@@ -18,7 +18,7 @@ const NEIGHBOR_LIMIT = 50;
 const FLAG_PERMISSIONS = ["public", "domain", "jobs", "notifications", "gpu", "torrents"];
 const UI_KEYS = ["framework", "build", "output", "window"];
 const SETTING_TYPES: Record<string, string[]> = { number: ["min", "max", "default"], choice: ["options"], volume: [], toggle: [], folders: [], secret: [] }
-const SECTIONS = ["permissions", "settings", "ui", "widgets"];
+const SECTIONS = ["permissions", "settings", "ui", "site", "widgets"];
 const ID_PATTERN = /^[a-z][a-z0-9-]{1,31}$/;
 const WIDGET_KEYS = ["id", "name", "page", "size", "min", "max", "resizable", "glass"];
 const WIDGET_ID_PATTERN = /^[a-z][a-z0-9-]{0,31}$/;
@@ -167,6 +167,13 @@ export const tomlDiagnostics = (text: string): Diagnostic[] => {
 			const window = parsed.ui.window;
 			const isSide = (side: unknown) => side === undefined || (typeof side === "number" && Number.isInteger(side) && side >= 320 && side <= 3840);
 			if (window !== undefined && typeof window !== "boolean" && !(isTable(window) && Object.keys(window).every(name => name === "width" || name === "height" || name === "titlebar") && isSide(window.width) && isSide(window.height) && (window.titlebar === undefined || typeof window.titlebar === "boolean"))) report("ui", "window", "window must be true or { width = 1100, height = 720, titlebar = false } with sides from 320 to 3840; titlebar = false hides the system title bar");
+		}
+	}
+	if (parsed.site !== undefined) {
+		if (!isTable(parsed.site)) report(null, "site", "site must be a table: [site]");
+		else {
+			known(parsed.site, ["index"], "site");
+			if (parsed.site.index !== undefined && typeof parsed.site.index !== "boolean") report("site", "index", "index must be true or false");
 		}
 	}
 	if (parsed.widgets !== undefined) {

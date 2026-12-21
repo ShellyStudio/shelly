@@ -893,6 +893,57 @@
 			"needs-domain": "Connect a domain above first — the interface is served on it.",
 			"note": "Every project deploy updates the interface on Cloudflare by itself. When the server is off, the page still opens but has no data."
 		},
+		"seo": {
+			"title": "Pages for search engines",
+			"indexed": "indexed",
+			"hidden": "hidden from search",
+			"kinds": {
+				"preview": "preview",
+				"page": "page",
+				"unknown": "not opened yet"
+			},
+			"cache-none": "no cache",
+			"cache-unknown": "cache unknown",
+			"cache": {
+				"days_one": "cache {{count}} day",
+				"days_other": "cache {{count}} days",
+				"hours_one": "cache {{count}} hour",
+				"hours_other": "cache {{count}} hours",
+				"minutes_one": "cache {{count}} minute",
+				"minutes_other": "cache {{count}} minutes",
+				"seconds_one": "cache {{count}} second",
+				"seconds_other": "cache {{count}} seconds"
+			},
+			"ms": "{{ms}} ms",
+			"sitemap-unread": "Search engines have not asked for it yet",
+			"open-sitemap": "Open",
+			"path": "Address on the site",
+			"show": "Show as a search engine",
+			"reset": "Reset",
+			"as-search": "In search",
+			"as-link": "Link in a messenger",
+			"status": "{{status}} · {{ms}} ms",
+			"no-title": "No title",
+			"no-description": "No description — the search engine takes text from the page itself",
+			"warnings": {
+				"no-page": "The project gave no page for this address — the usual index.html is shown.",
+				"no-title": "No title: search shows the address instead of a name.",
+				"long-description": "The description is longer than 160 characters and gets cut in search.",
+				"no-description": "No description.",
+				"no-image": "No picture — links in messengers come without a preview.",
+				"noindex": "The page is hidden from search (noindex)."
+			},
+			"note": "The project's code declares pages with http.page and http.sitemap. Numbers are for today.",
+			"note-hidden": "The site is hidden from search: every answer carries noindex and robots.txt closes it. To open it, add a [site] section with index = true to shelly.toml and deploy the project.",
+			"requests_one": "{{formatted}} request today",
+			"requests_other": "{{formatted}} requests today",
+			"errors_one": "{{count}} error",
+			"errors_other": "{{count}} errors",
+			"sitemap-count_one": "{{formatted}} address",
+			"sitemap-count_other": "{{formatted}} addresses",
+			"edge-cache": "Page cache on Cloudflare",
+			"edge-cache-text": "Pages with cache stay on the nodes until the next deploy. Reset it when only the data changed."
+		},
 		"logs": {
 			"title": "Logs",
 			"filter": "Which lines to show",

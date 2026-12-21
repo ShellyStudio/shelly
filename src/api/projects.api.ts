@@ -2,10 +2,10 @@ import { request } from "@/api/http.api";
 import { previewOr } from "@/api/mock.api";
 import { command } from "@/api/tauri.api";
 import { ProjectFlows, ProjectMapView, ProjectModules } from "@/interfaces/project-map.interface";
-import { Project, ProjectDeploy, ProjectDomain, ProjectEdge, ProjectFileChange, ProjectLanguage, ProjectLimits, Projects, ProjectTemplate, ProjectUi, SettingValues } from "@/interfaces/projects.interface";
+import { Project, ProjectDeploy, ProjectDomain, ProjectEdge, ProjectFileChange, ProjectLanguage, ProjectLimits, Projects, ProjectSeo, ProjectTemplate, ProjectUi, SeoPreview, SettingValues } from "@/interfaces/projects.interface";
 import { projectFlowsMock } from "@/mock/project-flows.mock";
 import { projectMapMock, projectMapPreviewMock, projectModulesMock } from "@/mock/project-map.mock";
-import { deployMock, domainCheckMock, domainMock, edgeMock, projectMock, projectsMock } from "@/mock/projects.mock";
+import { deployMock, domainCheckMock, domainMock, edgeMock, projectMock, projectsMock, seoMock, seoPreviewMock } from "@/mock/projects.mock";
 
 const at = (id: string): string => `/projects/${encodeURIComponent(id)}`;
 
@@ -72,6 +72,12 @@ export const projectsApi = {
 	),
 	redeployEdge: (id: string): Promise<ProjectEdge> => previewOr(
 		() => request<{ edge: ProjectEdge }>("POST", `${at(id)}/edge/deploy`).then(result => result.edge), () => edgeMock(true) as ProjectEdge, 1500
+	),
+	seo: (id: string): Promise<ProjectSeo> => previewOr(
+		() => request<{ seo: ProjectSeo }>("GET", `${at(id)}/seo`).then(result => result.seo), () => seoMock(id), 400
+	),
+	seoPreview: (id: string, path: string): Promise<SeoPreview> => previewOr(
+		() => request<SeoPreview>("GET", `${at(id)}/seo/preview?path=${encodeURIComponent(path)}`), () => seoPreviewMock(path), 700
 	),
 	removeDomain: (id: string, name: string): Promise<void> => previewOr(() => request<void>("DELETE", `${at(id)}/domains/${encodeURIComponent(name)}`), () => undefined, 700),
 	openPage: (id: string): Promise<string | null> => command<string>("project_page_open", { project: id }).catch(() => null),
