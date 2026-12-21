@@ -997,6 +997,8 @@
 			"source": "Repository link or owner/repo",
 			"source-hint": "A public repository is cloned by link without signing in: GitHub, GitLab and others. For private ones, sign in to GitHub in settings.",
 			"clone-taken": "A project with the id {{id}} already exists. Shelly put in another id, check it and import again.",
+			"update-existing": "Update {{id}}",
+			"clone-taken-folder": "A project with the id {{id}} already exists. Update it from this folder — its settings, permissions and data stay — or import a copy with the other id Shelly filled in.",
 			"subtitle-repository": "Shelly clones the repository and checks whether it will run. Problems show up before the import.",
 			"subtitle-template": "Shelly makes the starting files, then the editor opens.",
 			"subtitle-folder": "Choose the project folder. Shelly checks whether it will run and shows the problems before the import.",

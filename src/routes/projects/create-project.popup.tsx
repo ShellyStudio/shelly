@@ -13,7 +13,7 @@ import { projectsApi } from "@/api/projects.api";
 import { IconComponent } from "@/interfaces/base-widgets.interface";
 import { GithubRepository } from "@/interfaces/github.interface";
 import { ImportFix, ImportFolder, ImportReport } from "@/interfaces/import.interface";
-import { LANGUAGE_NAMES, LANGUAGE_TEMPLATES, PROJECT_LANGUAGES, PROJECT_UIS, ProjectLanguage, ProjectTemplate, ProjectUi, UI_NAMES } from "@/interfaces/projects.interface";
+import { LANGUAGE_NAMES, LANGUAGE_TEMPLATES, PROJECT_LANGUAGES, PROJECT_UIS, Project, ProjectLanguage, ProjectTemplate, ProjectUi, UI_NAMES } from "@/interfaces/projects.interface";
 import {
 	AutoHeightWidget, ButtonIconWidget, ButtonWidget, CrossfadeWidget, LoaderSpinnerWidget, InputFloatingWidget, NoticeWidget, PopupWidget, RevealWidget, SegmentedControlWidget, StyledTextWidget, TooltipWidget
 } from "@/widget";
@@ -66,6 +66,8 @@ export const CreateProjectPopup: React.FC<{ isOpen: boolean; onClose: () => void
 	const folderRef = useRef<HTMLInputElement>(null);
 	const [repositories, setRepositories] = useState<GithubRepository[] | null>(null);
 	const [error, setError] = useState<string | null>(null);
+	const [existing, setExisting] = useState<string | null>(null);
+	const [isUpdating, setIsUpdating] = useState(false);
 	const [isCreating, setIsCreating] = useState(false);
 	const nameRef = useRef<HTMLInputElement>(null);
 	const stripRef = useRef<HTMLDivElement>(null);
@@ -121,13 +123,34 @@ export const CreateProjectPopup: React.FC<{ isOpen: boolean; onClose: () => void
 		setImportId("");
 		setRepositories(null);
 		setError(null);
+		setExisting(null);
 		const frame = requestAnimationFrame(() => nameRef.current?.focus());
 		return () => cancelAnimationFrame(frame);
 	}, [isOpen]);
 
 	const forgetReport = () => {
 		setError(null);
+		setExisting(null);
 		setReport(null);
+	}
+
+	const opened = (project: Project) => {
+		onClose();
+		navigate(`/projects/${project.id}/code`, { state: { askPermissions: project.id } });
+		void editorApi.open(project.id).catch(() => undefined);
+	}
+
+	const update = async () => {
+		if (!existing || !folder || isUpdating) return;
+		setIsUpdating(true);
+		setError(null);
+		try {
+			opened(await importApi.updateFolder(folder, existing, fixes));
+		} catch (caught) {
+			setError(errorMessage(caught));
+		} finally {
+			setIsUpdating(false);
+		}
 	}
 
 	const loadFolder = async (read: () => Promise<ImportFolder | null>) => {
@@ -182,14 +205,13 @@ export const CreateProjectPopup: React.FC<{ isOpen: boolean; onClose: () => void
 			const created = mode === "repository"
 				? await importApi.importRepository(source.trim(), importId, fixes)
 				: mode === "folder" ? await importApi.importFolder(folder as ImportFolder, importId, fixes) : await projectsApi.create(shownId, name.trim(), template, language, canPickUi ? ui : "html");
-			onClose();
-			navigate(`/projects/${created.id}/code`, { state: { askPermissions: created.id } });
-			void editorApi.open(created.id).catch(() => undefined);
+			opened(created);
 		} catch (caught) {
 			const failure = toApiError(caught);
 			if (isImport && failure.code === "already-exists" && typeof failure.details.id === "string") {
+				setExisting(mode === "folder" ? failure.details.id : null);
 				setImportId(nextFreeId(failure.details.id));
-				setError(t("projects.create.clone-taken", { id: failure.details.id }));
+				setError(t(mode === "folder" ? "projects.create.clone-taken-folder" : "projects.create.clone-taken", { id: failure.details.id }));
 				return;
 			}
 			setError(errorMessage(caught));
@@ -523,7 +545,20 @@ export const CreateProjectPopup: React.FC<{ isOpen: boolean; onClose: () => void
 					</CrossfadeWidget>
 				</AutoHeightWidget>
 				<RevealWidget isOpen={!!error}>
-					<NoticeWidget>{error}</NoticeWidget>
+					<NoticeWidget
+						tone={existing ? "warning" : "danger"}
+						action={existing ? (
+							<ButtonWidget
+								variant="secondary"
+								borderRadius="12px"
+								text={t("projects.create.update-existing", { id: existing })}
+								isLoading={isUpdating}
+								onClick={() => void update()}
+							/>
+						) : undefined}
+					>
+						{error}
+					</NoticeWidget>
 				</RevealWidget>
 			</form>
 		</PopupWidget>

@@ -250,6 +250,7 @@ export const projectsMock = (now = Date.now()): Projects => withSources({
 				{ key: "signInAlerts", kind: "toggle", label: { en: "Sign-ins", ru: "Входы" }, hint: { en: "Tell about every new sign-in.", ru: "Сообщать о каждом новом входе." } }
 			],
 			values: { token: "", diskAlerts: true, signInAlerts: true },
+			savedSecrets: ["token"],
 			schemaSource: "settings: {\n  token: setting.secret(),\n  diskAlerts: setting.toggle(),\n  signInAlerts: setting.toggle()\n}",
 			permissionsSource: "",
 			files: files("bot", 'allow.notifications(), allow.public(), allow.network("api.telegram.org")', "settings: {\n  token: setting.secret(),\n  diskAlerts: setting.toggle(),\n  signInAlerts: setting.toggle()\n}", "import { http, server, settings } from \"@shelly/sdk\";\n\nconst send = (text: string) => fetch(`https://api.telegram.org/bot${settings.token}/sendMessage`, {\n\tmethod: \"POST\",\n\tbody: JSON.stringify({ text })\n});\n\nserver.on(\"disk:alert\", alert => settings.diskAlerts && send(alert.text));\n\nhttp.post(\"/webhook\", async () => ({ ok: true }));", null),
